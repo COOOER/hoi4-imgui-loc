@@ -1,0 +1,138 @@
+# hoi4-imgui-loc
+
+《钢铁雄心4》（Hearts of Iron IV）**ImGui 调试界面中文化插件**。
+
+作者：**海藻怡**
+
+本插件通过 `version.dll` 代理加载器注入游戏进程，inline hook `hoi4.exe` 内部静态链接的 Dear ImGui 文本/控件入口，将硬编码英文文本替换为本地化 yml 中的中文，并向 ImGui 字体图集注入中文字体（默认微软雅黑），使游戏内 `imgui` 调试界面完整显示中文。
+
+> 技术原理、逆向细节、函数 RVA、结构体布局见 [docs/TECHNICAL.md](docs/TECHNICAL.md)。
+
+---
+
+## 功能特性
+
+- **非侵入式注入**：不改 `hoi4.exe`，不依赖游戏 Mod 加载机制；由 `version.dll` 自动加载 `<游戏目录>\plugins\*.dll`。
+- **文本本地化**：按原英文串的 FNV1a-32 哈希查 `hoi4_imgui_loc.yml`，命中后替换绘制文本指针；支持 `##ID` 后缀保留，支持堆/栈上的动态字符串。
+- **中文字体注入**：hook `ImFontAtlas::AddFontDefault`，在默认字体之前注入 TTF/TTC/OTF 中文字体，使其成为 ImGui 默认字体 `Fonts[0]`；兼容游戏启动期间创建多个字体图集的情况。
+- **标准 HOI4 本地化格式**：`l_simp_chinese:` 头、UTF-8 带 BOM、LF 换行，` IMG_<8位FNV1a哈希>:0 "文本"`。
+- **可配置**：字号、TTC 序号、全量 CJK 字形范围、自定义字体路径均在 `hoi4_imgui_loc.ini` 中配置。
+- **诊断日志**：`plugins\hoi4_imgui_loc.log` 记录每个 hook 是否安装成功、yml 条目数、字体路径、各图集字体注入结果。
+
+## 目录结构
+
+```text
+hoi4-imgui-loc/
+├─ README.md                    项目说明
+├─ LICENSE                      MIT 许可证（本项目代码/文档）
+├─ THIRD_PARTY_NOTICES.md       第三方文件 version.dll 的来源与声明
+├─ docs/
+│  └─ TECHNICAL.md              技术原理与逆向笔记
+├─ src/
+│  ├─ hoi4_imgui_loc.c          插件主源码（C / Win32 API）
+│  └─ hooks_gen.h               自动生成的 hook 序言字节 + 重定位表
+├─ tools/
+│  ├─ gen_hooks.py              从 hoi4.exe 生成 hooks_gen.h（capstone）
+│  └─ gen_yml.py                从硬编码字符串清单生成 yml 模板
+└─ release/
+   ├─ version.dll               第三方 DLL 代理加载器（来自钢4性能插件模组，见声明）
+   └─ plugins/
+      ├─ hoi4_imgui_loc.dll     编译好的插件
+      ├─ hoi4_imgui_loc.ini     配置文件
+      └─ hoi4_imgui_loc/
+         └─ hoi4_imgui_loc.yml  中文本地化文件（已预翻译绝大多数可见文本）
+```
+
+## 安装
+
+把 `release/` 里的内容按原目录结构解压/复制到游戏根目录（与 `hoi4.exe` 同级）：
+
+```text
+<游戏目录>\
+├─ hoi4.exe
+├─ version.dll
+└─ plugins\
+   ├─ hoi4_imgui_loc.dll
+   ├─ hoi4_imgui_loc.ini
+   └─ hoi4_imgui_loc\
+      └─ hoi4_imgui_loc.yml
+```
+
+说明：
+
+- `version.dll` 是一个透明的 DLL 代理加载器，会枚举并加载 `<游戏目录>\plugins\*.dll`。
+- 如果你已经在使用「钢4性能插件（HOI4 性能加速插件）」，可以保留其 `version.dll`（两者是同一个代理加载器）与 `hoi4_perf_accel.dll`，本插件放同一 `plugins` 目录即可共存。
+- 安装前请确认游戏版本与 `hoi4.exe` SHA256 匹配，见「已知限制」。
+
+## 使用
+
+1. 启动游戏，进入主界面/存档后打开控制台（`~` 键）。
+2. 输入 `imgui on` 启用 ImGui 调试 UI。
+3. 输入 `imgui show all` 显示全部窗口；也可以 `imgui show <窗口名>`（如 `imgui show ai_navy`）。
+4. 文本从 `plugins\hoi4_imgui_loc\hoi4_imgui_loc.yml` 读取，修改后需重启游戏生效。
+
+### 配置（`plugins\hoi4_imgui_loc.ini`）
+
+```ini
+; 中文字体像素大小（默认 18）
+font_size=18
+; TTC 字体集序号（msyh.ttc 用 0）
+font_index=0
+; 1=加载完整 CJK 0x4E00-0x9FFF（约 2.1 万字）；0=只加载拉丁/标点
+full_cjk=1
+; 可选：自定义字体路径（相对 plugins 目录或绝对路径）
+; font_path=hoi4_imgui_loc\font.ttf
+```
+
+字体加载优先级：
+
+1. ini 中 `font_path` 指定的字体；
+2. `<插件目录>\hoi4_imgui_loc\font.ttf|font.ttc|font.otf`；
+3. 系统字体 `C:\Windows\Fonts\msyh.ttc`、`msyh.ttf`、`simhei.ttf`、`Deng.ttf`、`simsun.ttc`。
+
+### 本地化 yml 格式
+
+```yaml
+l_simp_chinese:
+ IMG_F9F00A99:0 "%s：%i" # 0x2ab9514
+ IMG_3A355BD2:0 "令牌" # 0x2ab951c
+```
+
+- key 为英文原文的 FNV1a-32 哈希，格式 `IMG_<8位大写十六进制>`，不要修改。
+- 只修改引号内的译文；`%s`、`%d`、`%.2f`、`%3i%%`、`##ID` 等必须原样保留。
+- 带下划线 / `GFX_` / 全大写的条目多为内部 ID，通常不显示，可忽略。
+- 若两个不同的英文原文译成同一段中文，可能造成 ImGui 控件 ID 冲突（勾选框联动等），可在译文后加 `##唯一id`；插件会只翻译 `##` 前部分并保留后缀。
+
+## 从源码编译
+
+源码为纯 C + Win32 API，可在 Linux/macOS 用 zig 交叉编译：
+
+```bash
+pip install ziglang
+zig cc -target x86_64-windows-gnu -shared -O2 -o hoi4_imgui_loc.dll src/hoi4_imgui_loc.c
+```
+
+`src/hooks_gen.h` 已随仓库提供；如需从 `hoi4.exe` 重新生成（需要 `pip install capstone`）：
+
+```bash
+python tools/gen_hooks.py <path/to/hoi4.exe> src/hooks_gen.h
+python tools/gen_yml.py <hardcoded_strings.txt> release/plugins/hoi4_imgui_loc/hoi4_imgui_loc.yml
+```
+
+## 已知限制
+
+- **版本绑定**：所有 hook RVA、`ImFontConfig`/`ImFontAtlas` 偏移均按以下 `hoi4.exe` 逆向得到，其他游戏版本/校验和不同会失效甚至崩溃：
+  - PE32+ x64，MSVC 14.42，56,556,664 字节
+  - SHA256：`1beb2a38fe2d747e5b7adb9b9648e350b0b851845dd228ffb87d2d2ac1b63a9f`
+- **个别文本仍为英文**：目前覆盖 `TextV`/`TextUnformatted`/`Button`/`Checkbox`/`Selectable`/`CollapsingHeader`/`Begin` 及彩色文本包装函数；少数通过其他控件或 `ImGui::Text("%s", ...)` 参数传入的动态文本可能未被替换，后续可继续补 hook 或翻译条目。
+- **全量 CJK 开销**：`full_cjk=1` 会栅格化约 2.1 万汉字，启动稍慢、显存占用略高；可改 `full_cjk=0` 仅保留拉丁/标点。
+- 打了版本修改器或使用其他语言 exe 不保证可用。
+- 日志 `plugins\hoi4_imgui_loc.log` 每次启动覆盖写入，排查问题时请保留最新日志。
+
+## 第三方文件声明
+
+`release/version.dll` **并非本项目原创**，来源于《钢铁雄心4》**钢4性能插件**（HOI4 性能加速插件 / `hoi4_perf_accel`）模组，本项目仅借鉴其 `version.dll` DLL 代理加载特性并原样分发该文件；详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。除 `version.dll` 外，本仓库其余源码、脚本、文档、本地化 yml、`hoi4_imgui_loc.dll` 均为本项目原创内容。
+
+## 许可证
+
+本项目原创部分以 [MIT License](LICENSE) 开源；第三方文件 `version.dll` 不在 MIT 许可范围内，其权利归原模组作者所有。

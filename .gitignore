@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pdb
+*.lib
+*.obj
+*.log
+*.bak
+*.bak2
+.vs/
+.vscode/
+.idea/
