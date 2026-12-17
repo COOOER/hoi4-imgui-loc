@@ -1,3 +1,7 @@
+<p align="right">
+<strong>简体中文</strong> | <a href="README.en.md">English</a> | <a href="README.ja.md">日本語</a> | <a href="README.ko.md">한국어</a>
+</p>
+
 # hoi4-imgui-loc
 
 《钢铁雄心4》（Hearts of Iron IV）**ImGui 调试界面中文化插件**。
@@ -26,7 +30,10 @@
 
 ```text
 hoi4-imgui-loc/
-├─ README.md                    项目说明
+├─ README.md                    项目说明（中文，默认）
+├─ README.en.md                 English 说明
+├─ README.ja.md                 日本語说明
+├─ README.ko.md                 한국어说明
 ├─ LICENSE                      MIT 许可证（本项目代码/文档）
 ├─ THIRD_PARTY_NOTICES.md       第三方文件 version.dll 的来源与声明
 ├─ docs/
