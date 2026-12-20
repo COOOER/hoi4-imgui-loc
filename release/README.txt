@@ -24,8 +24,9 @@
    Deng.ttf / simsun.ttc；也可在 plugins\hoi4_imgui_loc\ 放 font.ttf/ttc/otf。
 4) 启动时自动读取游戏原版 localisation\simp_chinese\*.yml (约 13 万键)
    与 common\ai_faction_theaters\ai_faction_theaters.txt，并自动定位用户
-   “我的文档”目录（支持被重定向的路径，如 E:\AAN），扫描本地模组与 Steam
-   工坊模组中的 localisation\simp_chinese\*.yml（模组译文优先覆盖原版）。
+   “我的文档”目录（支持被重定向的路径，如 E:\AAN）；默认读取启动器写入的
+   dlc_load.json 中的 enabled_mods，只扫描启动器当前启用的模组的
+   localisation\simp_chinese\*.yml（模组译文优先覆盖原版）。
    科技、装备原型、舰种、国家 TAG、模组决议、AI 阵营战区模板自动使用已有
    中文名，支持 $变量$ 递归解析与 §R 等颜色码清理。缺失键由
    hoi4_imgui_dynamic.yml 补译（AI 战略/定位/顾问/特质字段/科学家专长/
@@ -59,11 +60,14 @@
    full_cjk=1     1=完整 CJK 0x4E00-0x9FFF（约2.1万字）；0=仅拉丁/标点
    font_path=...  可选，自定义 ttf/ttc/otf 路径（相对 plugins 或绝对路径）
    use_game_loc=1 1=读取原版与已安装模组本地化（默认）；0=关闭词典读取
+   only_enabled_mods=1 1=只读取启动器当前启用的模组（默认）；0=扫描全部
 4. 诊断日志：plugins\hoi4_imgui_loc.log
    记录 16 个 hook 状态、词典条目数、模组扫描目录/文件数、字体路径与各
    ImFontAtlas 的字体注入结果。
 
 【注意事项 / 已知限制】
+- 模组本地化过滤：默认只读取启动器 dlc_load.json 的 enabled_mods 中的模组，
+  未启用模组不再扫描；日志出现 “mod filter: ... enabled_mods=...” 可确认。
 - 本更新包（2026-12-20 适配版）针对 1.20.2.1/develop 新版 hoi4.exe 重新定位了
   全部 16 个 hook 与 AddFont 地址；安装 hook 前会校验目标函数入口字节，
   若 exe 版本不符会直接在日志中显示 FAIL，不再出现“地址已失配仍报 OK”。

@@ -114,7 +114,7 @@ TARGETS = [
 
 替换函数 `tr()` / `tr_n()` 委托给 `src/loc_engine.c` 的 `loc_tr()` / `loc_tr_n()`：
 
-1. **整串精确查表**：先查 `hoi4_imgui_loc.yml`（FNV1a-32 哈希表 4096 槽），再查 `hoi4_imgui_dynamic.yml`（160 条显式键值），最后查原版游戏本地化词典（约 13.2 万键）；若含 `##` 则拆出前缀查表并拼回后缀；
+1. **整串精确查表**：先查 `hoi4_imgui_loc.yml`（FNV1a-32 哈希表 4096 槽），再查 `hoi4_imgui_dynamic.yml`（160 条显式键值），最后查游戏本地化词典（原版约 13.2 万键 + 启动器 `dlc_load.json` 的 `enabled_mods` 所列模组的 `simp_chinese` 键；`only_enabled_mods=0` 时扫描全部已安装模组）；若含 `##` 则拆出前缀查表并拼回后缀；
 2. **动态规则**：
    - 国家 TAG + 编号：`ENG (2)` → `不列颠 (2)`（查原版 `ENG:`）；
    - AI 战略折叠项：`antagonize: 40` → `对抗：40`；

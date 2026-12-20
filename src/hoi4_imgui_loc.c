@@ -38,6 +38,11 @@ static wchar_t   g_dll_dir[MAX_PATH]; /* 插件所在目录（含结尾反斜杠
 /* ===================== 本地化引擎 ===================== */
 static LocEngine g_eng = {0};
 static int g_use_game_loc = 1;        /* 1=读取原版+模组 simp_chinese 本地化 */
+static int g_only_enabled_mods = 1;   /* 1=只读取启动器 dlc_load.json 中启用的模组 */
+#define MAX_ENABLED_MODS 256
+static char g_enabled_mods[MAX_ENABLED_MODS][260];
+static int g_enabled_mod_count = 0;
+static int g_enabled_filter_active = 0;
 static int g_game_loc_files = 0;
 static int g_game_loc_keys = 0;
 static int g_mod_loc_files = 0;
@@ -147,6 +152,7 @@ static void load_ini(void)
         else if (!_stricmp(key, "full_cjk")) { g_full_cjk = atoi(val) ? 1 : 0; }
         else if (!_stricmp(key, "font_path")) { strncpy(g_font_path, val, sizeof(g_font_path) - 1); }
         else if (!_stricmp(key, "use_game_loc")) { g_use_game_loc = atoi(val) ? 1 : 0; }
+        else if (!_stricmp(key, "only_enabled_mods")) { g_only_enabled_mods = atoi(val) ? 1 : 0; }
     }
     free(buf);
 }
@@ -398,6 +404,103 @@ static void resolve_mod_path(const wchar_t* raw, const wchar_t* mod_root, wchar_
     wcat(out, (size_t)cap, rel);
 }
 
+static int get_documents_dir(wchar_t* out, int cap);
+
+/* 把模组描述符名/目录名归一化为小写比较键（去掉 .mod 后缀，只保留最后一段） */
+static void norm_enabled_name(const char* src, char* dst, size_t cap)
+{
+    const char* base = src;
+    const char* p;
+    size_t n, i;
+    if (!dst || cap == 0) return;
+    for (p = src; *p; ++p) if (*p == '/' || *p == '\\') base = p + 1;
+    n = strlen(base);
+    if (n >= 4 && _stricmp(base + n - 4, ".mod") == 0) n -= 4;
+    if (n >= cap) n = cap - 1;
+    for (i = 0; i < n; ++i) {
+        char c = base[i];
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        dst[i] = c;
+    }
+    dst[n] = 0;
+}
+
+static int parse_enabled_mods_json(const char* buf)
+{
+    const char* p;
+    if (!buf) return -1;
+    p = strstr(buf, "\"enabled_mods\"");
+    if (!p) return -1;
+    p = strchr(p, '[');
+    if (!p) return -1;
+    p++;
+    g_enabled_mod_count = 0;
+    while (*p) {
+        while (*p && *p != '"' && *p != ']') p++;
+        if (*p != '"') break;
+        p++;
+        {
+            char raw[512], norm[260];
+            size_t n = 0;
+            while (*p && *p != '"') {
+                char c = *p++;
+                if (c == '\\' && *p) {
+                    c = *p++;
+                    if (c == 'n') c = '\n';
+                    else if (c == 't') c = '\t';
+                }
+                if (n < sizeof(raw) - 1) raw[n++] = c;
+            }
+            if (*p == '"') p++;
+            raw[n] = 0;
+            norm_enabled_name(raw, norm, sizeof(norm));
+            if (norm[0] && g_enabled_mod_count < MAX_ENABLED_MODS) {
+                strncpy(g_enabled_mods[g_enabled_mod_count], norm, sizeof(g_enabled_mods[0]) - 1);
+                g_enabled_mods[g_enabled_mod_count][sizeof(g_enabled_mods[0]) - 1] = 0;
+                g_enabled_mod_count++;
+            }
+        }
+    }
+    return g_enabled_mod_count;
+}
+
+/* 读取启动器写入的 dlc_load.json 中 enabled_mods 列表；成功返回条数（可为 0），失败返回 -1 */
+static int load_enabled_mods_file(void)
+{
+    wchar_t docs[MAX_PATH], fp[2048];
+    char* b = NULL;
+    size_t sz = 0;
+    int r;
+    if (get_documents_dir(docs, MAX_PATH)) {
+        wcopy(fp, 2048, docs);
+        wcat(fp, 2048, L"\\Paradox Interactive\\Hearts of Iron IV\\dlc_load.json");
+        b = read_file_w(fp, &sz);
+    }
+    if (!b && g_game_dir[0]) {
+        wcopy(fp, 2048, g_game_dir);
+        wcat(fp, 2048, L"dlc_load.json");
+        b = read_file_w(fp, &sz);
+    }
+    if (!b) return -1;
+    r = parse_enabled_mods_json(b);
+    free(b);
+    return r;
+}
+
+static int mod_name_enabled(const wchar_t* name_w)
+{
+    char u8[512], norm[260];
+    int m, i;
+    if (!g_enabled_filter_active) return 1;
+    m = WideCharToMultiByte(CP_UTF8, 0, name_w, -1, u8, sizeof(u8), NULL, NULL);
+    if (m <= 0) return 0;
+    norm_enabled_name(u8, norm, sizeof(norm));
+    for (i = 0; i < g_enabled_mod_count; ++i) {
+        if (strcmp(g_enabled_mods[i], norm) == 0) return 1;
+    }
+    return 0;
+}
+
 /* 扫描一个 mod 根目录：直接子文件夹 + *.mod 描述符里的 path */
 static void scan_mod_root(const wchar_t* mod_root)
 {
@@ -417,7 +520,8 @@ static void scan_mod_root(const wchar_t* mod_root)
     if (fh != INVALID_HANDLE_VALUE) {
         do {
             if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
-                lstrcmpW(fd.cFileName, L".") != 0 && lstrcmpW(fd.cFileName, L"..") != 0) {
+                lstrcmpW(fd.cFileName, L".") != 0 && lstrcmpW(fd.cFileName, L"..") != 0 &&
+                mod_name_enabled(fd.cFileName)) {
                 wchar_t child[1024];
                 wcopy(child, 1024, base);
                 wcat(child, 1024, fd.cFileName);
@@ -432,7 +536,7 @@ static void scan_mod_root(const wchar_t* mod_root)
     fh = FindFirstFileW(pat, &fd);
     if (fh != INVALID_HANDLE_VALUE) {
         do {
-            if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+            if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && mod_name_enabled(fd.cFileName)) {
                 wchar_t fp[1024];
                 size_t sz = 0;
                 char* b;
@@ -514,7 +618,8 @@ static void scan_workshop_root(const wchar_t* game_dir)
     if (fh != INVALID_HANDLE_VALUE) {
         do {
             if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
-                lstrcmpW(fd.cFileName, L".") != 0 && lstrcmpW(fd.cFileName, L"..") != 0) {
+                lstrcmpW(fd.cFileName, L".") != 0 && lstrcmpW(fd.cFileName, L"..") != 0 &&
+                mod_name_enabled(fd.cFileName)) {
                 wchar_t child[1024];
                 wcopy(child, 1024, root);
                 wcat(child, 1024, L"\\");
@@ -534,6 +639,19 @@ static void load_game_loc(void)
     if (!g_use_game_loc) {
         logmsg("game loc: disabled by ini");
         return;
+    }
+    if (g_only_enabled_mods) {
+        int n = load_enabled_mods_file();
+        if (n >= 0) {
+            g_enabled_filter_active = 1;
+            logmsg("mod filter: only_enabled_mods=1, dlc_load.json enabled_mods=%d", n);
+        } else {
+            g_enabled_filter_active = 0;
+            logmsg("mod filter: dlc_load.json not found, fallback scan all mods");
+        }
+    } else {
+        g_enabled_filter_active = 0;
+        logmsg("mod filter: only_enabled_mods=0, scan all mods");
     }
     wcopy(dir, 1024, g_game_dir);
     wcat(dir, 1024, L"localisation\\simp_chinese\\");
