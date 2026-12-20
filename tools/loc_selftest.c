@@ -91,6 +91,10 @@ int main(int argc, char** argv) {
     if(!out) return 3;
     fprintf(out,"counts\timg=%d\tauto=%d\tdyn=%d\tfiles=%d\tmfiles=%d\taliases=%d\n",loc_map_count(e.img_map),loc_map_count(e.auto_map),loc_map_count(e.dyn_map),nfiles,mfiles,aliases);
     static const char* cases[] = {
+      "西巴尔干 - defense，评分 8095（脚本 0），基地距离 0",
+      "地对空: asked 382, unmet 382, present 0",
+      "地对空：需求 382，缺口 382，在场 0",
+      "Mission",
       "Tag","Search","ENG (2)","SOV (3)","antagonize: 40","western_europe - 11 个地区",
       "Advisor/Unit leader","Advisor/Country leader","Peace (default)","War (engaged > 0.1)","Surrender (surrender > 0)",
       "Detectable targets (29)","Weight=6226.024 - [advisor political_advisor] 尼古拉 (SOV_nikolay)",

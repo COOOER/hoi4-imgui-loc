@@ -584,6 +584,9 @@ static const FragTok k_frags[] = {
     { "NOT IMPLEMENTED", "未实现" },
     { "ai_will_do = ", "AI 意愿 = " },
     { "ai_will_do=", "AI 意愿=" },
+    { ": asked ", "：需求 " },
+    { ", unmet ", "，缺口 " },
+    { ", present ", "，在场 " },
     { "TODO", "待办" },
     { "SUBJECT", "附庸国" },
     { "Theaters - ", "战区 - " },
@@ -797,6 +800,22 @@ static int translate_dynamic(LocEngine* e, const char* s, char* out, size_t cap)
     /* 7) 通用片段扫描替换 */
     i = 0;
     while (i < len) {
+        /* 任务类型参数：西巴尔干 - defense，评分 ... -> 西巴尔干 - 防御，评分 ... */
+        if (len - i >= 4 && s[i] == ' ' && s[i + 1] == '-' && s[i + 2] == ' ') {
+            size_t ks = i + 3, ke = ks;
+            while (ke < len && is_lower_key_char(s[ke]) && ke - ks < 64) ke++;
+            if (ke > ks) {
+                char key[65], tv[160];
+                memcpy(key, s + ks, ke - ks); key[ke - ks] = 0;
+                if (lookup_exact(e, key, tv, sizeof(tv))) {
+                    append_cstr(out, &pos, cap, " - ");
+                    append_cstr(out, &pos, cap, tv);
+                    changed = 1;
+                    i = ke;
+                    continue;
+                }
+            }
+        }
         /* [advisor xxx] -> [顾问：译文] */
         if (len - i > 10 && strncmp(s + i, "[advisor ", 9) == 0) {
             const char* close = strchr(s + i + 9, ']');

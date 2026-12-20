@@ -9,13 +9,15 @@
    注意：version.dll 来源于钢4性能插件模组（HOI4 性能加速插件 /
    hoi4_perf_accel），仅借鉴其 DLL 代理加载特性并原样分发，
    并非本项目原创，详见仓库 THIRD_PARTY_NOTICES.md。
-2) 本插件 inline hook 了 hoi4.exe 内静态链接的 ImGui 文本/控件入口（共 16 个）：
-   TextV(涵盖 Text/TextColored/TextWrapped 等)、TextEx 最终文本入口、
-   TextUnformatted、InputText、RadioButton、BeginTabItem、Button、
-   Checkbox、Selectable、CollapsingHeader、TreeNodeBehavior(所有树节点的
-   最终公共入口，覆盖 AI 定位/战略根列表/战区模板折叠行)、Begin(窗口标题)
-   及树节点可变参数包装。被 hook 到的英文文本按 FNV1a-32 哈希查 yml，命中则把
-   文本指针替换为中文译文；格式化后的动态整串文本在 TextEx 入口统一翻译。
+2) 本插件 inline hook 了 hoi4.exe 内静态链接的 ImGui 文本/控件入口（共 18 个）：
+   TextV、TextEx 最终文本入口、TextUnformatted、TextWrapped(0x2256950)、
+   BeginCombo(0x22555a0，组合框标签，如 Mission -> 任务)、InputText、
+   RadioButton、BeginTabItem、Button、Checkbox、Selectable、CollapsingHeader、
+   TreeNodeBehavior(所有树节点的最终公共入口，覆盖 AI 定位/战略根列表/
+   战区模板折叠行)、Begin(窗口标题)及树节点可变参数包装。
+   被 hook 到的英文文本按 FNV1a-32 哈希查 yml，命中则把文本指针替换为中文译文；
+   格式化后的动态整串文本在 TextEx 入口统一翻译，TextWrapped 在入口翻译格式串；
+   格式化结果中残留的 - <小写键> 参数（如 - defense）也会查表替换为中文。
 3) hook 了 ImFontAtlas::AddFontDefault：在调用原函数之前先用
    ImFontAtlas::AddFont 注入中文字体，使其成为 Fonts[0]（ImGui 默认字体），
    然后再由原 AddFontDefault 追加 ProggyClean 作为 Fonts[1]。
@@ -62,14 +64,14 @@
    use_game_loc=1 1=读取原版与已安装模组本地化（默认）；0=关闭词典读取
    only_enabled_mods=1 1=只读取启动器当前启用的模组（默认）；0=扫描全部
 4. 诊断日志：plugins\hoi4_imgui_loc.log
-   记录 16 个 hook 状态、词典条目数、模组扫描目录/文件数、字体路径与各
+   记录 18 个 hook 状态、词典条目数、模组扫描目录/文件数、字体路径与各
    ImFontAtlas 的字体注入结果。
 
 【注意事项 / 已知限制】
 - 模组本地化过滤：默认只读取启动器 dlc_load.json 的 enabled_mods 中的模组，
   未启用模组不再扫描；日志出现 “mod filter: ... enabled_mods=...” 可确认。
-- 本更新包（2026-12-20 适配版）针对 1.20.2.1/develop 新版 hoi4.exe 重新定位了
-  全部 16 个 hook 与 AddFont 地址；安装 hook 前会校验目标函数入口字节，
+- 本更新包（2026-12-21 v5.1.0）针对 1.20.2.1/develop 新版 hoi4.exe 重新定位了
+  全部 18 个 hook 与 AddFont 地址（旧版 v5.0.0 的 GitHub Release/tag 保持保留）；安装 hook 前会校验目标函数入口字节，
   若 exe 版本不符会直接在日志中显示 FAIL，不再出现“地址已失配仍报 OK”。
 - 所有 hook RVA 与 ImFontConfig/ImFontAtlas 结构偏移均按以下 hoi4.exe 逆向：
   PE32+ x64，MSVC 14.42，56,600,184 字节

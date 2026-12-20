@@ -16,6 +16,10 @@ typedef struct {
 static const uint8_t hk_textv_code[] = { 0x48, 0x83, 0xEC, 0x28, 0x4C, 0x8B, 0x05, 0xB5, 0xE4, 0x2A, 0x01 };
 static const HookReloc hk_textv_reloc[] = { { 7, 19588277, 0x2261fcbu } };
 
+/* TEXTWRAP: RVA 0x2256950 ImGui::TextWrapped(fmt, ...) stolen=7 */
+static const uint8_t hk_textwrap_code[] = { 0x4C, 0x8B, 0xDC, 0x49, 0x89, 0x4B, 0x08 };
+static const HookReloc hk_textwrap_reloc[] = { {0,0,0} };
+
 /* TEXT_RAW: RVA 0x2261fb0 TextEx 薄包装 (text, text_end) stolen=6 */
 static const uint8_t hk_text_raw_code[] = { 0x41, 0xB8, 0x01, 0x00, 0x00, 0x00 };
 static const HookReloc hk_text_raw_reloc[] = { {0,0,0} };
@@ -23,6 +27,10 @@ static const HookReloc hk_text_raw_reloc[] = { {0,0,0} };
 /* TEXT_EX: RVA 0x2261b70 ImGui::TextEx 最终文本入口 (TextV/TextUnformatted 共用) stolen=5 */
 static const uint8_t hk_text_ex_code[] = { 0x4C, 0x8B, 0xDC, 0x55, 0x53 };
 static const HookReloc hk_text_ex_reloc[] = { {0,0,0} };
+
+/* BEGINCOMBO: RVA 0x22555a0 ImGui::BeginCombo(label, preview, flags) stolen=7 */
+static const uint8_t hk_begincombo_code[] = { 0x48, 0x8B, 0xC4, 0x48, 0x89, 0x58, 0x20 };
+static const HookReloc hk_begincombo_reloc[] = { {0,0,0} };
 
 /* INPUTTEXT: RVA 0x2259f00 ImGui::InputText(label, buf, size, flags, cb, data) stolen=12 */
 static const uint8_t hk_inputtext_code[] = { 0x48, 0x83, 0xEC, 0x58, 0x48, 0x8B, 0x84, 0x24, 0x88, 0x00, 0x00, 0x00 };
@@ -79,8 +87,10 @@ static const HookReloc hk_fontdef_reloc[] = { {0,0,0} };
 typedef struct { const char* name; HookDef def; } HookEntry;
 #define HOOK_LIST(X) \
     X(TEXTV, 0x2261fc0u, hk_textv_code, hk_textv_reloc) \
+    X(TEXTWRAP, 0x2256950u, hk_textwrap_code, hk_textwrap_reloc) \
     X(TEXT_RAW, 0x2261fb0u, hk_text_raw_code, hk_text_raw_reloc) \
     X(TEXT_EX, 0x2261b70u, hk_text_ex_code, hk_text_ex_reloc) \
+    X(BEGINCOMBO, 0x22555a0u, hk_begincombo_code, hk_begincombo_reloc) \
     X(INPUTTEXT, 0x2259f00u, hk_inputtext_code, hk_inputtext_reloc) \
     X(RADIOBUTTON, 0x225d990u, hk_radiobutton_code, hk_radiobutton_reloc) \
     X(TABITEM, 0x2256780u, hk_tabitem_code, hk_tabitem_reloc) \

@@ -22,7 +22,7 @@
 
 - **非侵入的な注入**：`hoi4.exe` を改変せず、ゲームの Mod 読み込み機構にも依存しません。`version.dll` が `<ゲームフォルダ>\plugins\*.dll` を自動読み込みします。
 - **テキストローカライズ**：元の英語文字列の FNV1a-32 ハッシュで `hoi4_imgui_loc.yml` を検索し、一致したら描画テキストポインタを置き換えます。`##ID` サフィックスの保持に対応し、ヒープ/スタック上の動的文字列もサポートします。
-- **コントロールと動的テキストの補完**：全 16 個の hook。`TextEx` 最終テキスト入口、`InputText`、`RadioButton`、`BeginTabItem`、および `TreeNodeBehavior`（`0x2262180`、`TreeNode`/`TreeNodeEx`/`CollapsingHeader` の共通入口で AI 定位・AI 戦略ルートリスト・戦域テンプレート群などのツリー表示を網羅）を追加。動的断片、特性補正フィールド、科学者専門分野、訓練閾値 define、航空機型番名もルール/表で翻訳します。
+- **コントロールと動的テキストの補完**：全 18 個の hook。`TextWrapped`（`0x2256950`、`TextEx`/`TextV` を通らないラップテキスト、例：AI 空域の `%s: asked %d, unmet %d, present %d`）と `BeginCombo`（`0x22555a0`、コンボボックスのラベル、例：`Mission` → `任务`）を追加。さらに `TextEx` 最終テキスト入口、`InputText`、`RadioButton`、`BeginTabItem`、`TreeNodeBehavior`（`0x2262180`、`TreeNode`/`TreeNodeEx`/`CollapsingHeader` の共通入口）を追加し、動的断片、特性補正フィールド、科学者専門分野、訓練閾値 define、航空機型番名、フォーマット結果に残る ` - <小文字キー>` 引数（例：`西巴尔干 - defense，...` → `西巴尔干 - 防御，...`）もルール/表で翻訳します。
 - **ゲーム/Mod ローカライズの自動読み込み**：原版 `localisation\simp_chinese\*.yml` に加え、既定ではランチャーの `dlc_load.json` の `enabled_mods` を読み、有効化中の Mod の `localisation\simp_chinese\*.yml` のみを走査（Mod 译文が原版を上書き；ini の `only_enabled_mods=0` で全 Mod 走査に戻せます）。`$変数$` の再帰解決、HOI4 色コードの除去、`hoi4_imgui_dynamic.yml`（160 条）による不足キー補完に対応します。
 - **中国語フォント注入**：`ImFontAtlas::AddFontDefault` を hook し、デフォルトフォントの前に TTF/TTC/OTF 中国語フォントを注入して ImGui のデフォルトフォント `Fonts[0]` にします。ゲーム起動中に複数のフォントアトラスが作成されるケースにも対応します。
 - **標準 HOI4 ローカライズ形式**：`l_simp_chinese:` ヘッダ、UTF-8 BOM 付き、LF 改行、` IMG_<8桁FNV1aハッシュ>:0 "テキスト"`。

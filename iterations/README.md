@@ -10,7 +10,8 @@
 | `backup_hoi4_imgui_loc_2026-12-20_v2/` | 2026-12-20 | 本地备份 v2，原样收录 | `33a2e56e5549bc19c82c92098ec7418789d238d4364480debf71e1be9715b895` |
 | `backup_hoi4_imgui_loc_2026-12-20_v3/` | 2026-12-20 | 本地备份 v3，原样收录（含当时的日志与 `.yml.bak`） | `94212133792ee187b68d0217bf434ee876010401323734e935b3b9aad9ac2ce4` |
 | `backup_hoi4_imgui_loc_2026-12-20_v4/` | 2026-12-20 | 本地备份 v4，原样收录（含当时的日志） | `75c87e64cd27ee0926d53b1d8cf06a42246956935fd4dc1d052bc1d2e72ed8b8` |
-| 当前 `release/`（v5.0.0） | 2026-12-21 | 当前发布版，不在本目录内 | `926cb93f3e304f9bc4adcdc33c9ceece8c5b9da61b204a44746af82b90f8ee57` |
+| 当前 `release/`（v5.1.0） | 2026-12-21 | 当前发布版，不在本目录内；新增 `TextWrapped`/`BeginCombo` 两个 Hook 与残参翻译 | `753c89b4f360f2cd75a99a99cc5cea292576f0fb61263e6bfd5d033deec78897` |
+| GitHub v5.0.0（旧版） | 2026-12-21 | 上一版 Release/tag 保留在 GitHub，不删除不覆盖（Windows 本地另备份于 `plugins\backup_hoi4_imgui_loc_v5.0.0_pre_fix\`） | `926cb93f3e304f9bc4adcdc33c9ceece8c5b9da61b204a44746af82b90f8ee57` |
 
 说明：
 

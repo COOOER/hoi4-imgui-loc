@@ -19,6 +19,8 @@ def rva2off(r): return 0x400 + (r - 0x1000)
 # 相对旧版：ImGui 文本/控件簇整体 +0x6820，BEGIN 单独 +0x67D0
 TARGETS = [
     ('TEXTV',      0x2261fc0, 'ImGui::TextV(fmt, va_list)'),
+    ('TEXTWRAP',   0x2256950, 'ImGui::TextWrapped(fmt, ...)'),
+    ('BEGINCOMBO', 0x22555a0, 'ImGui::BeginCombo(label, preview, flags)'),
     ('TEXT_RAW',   0x2261fb0, 'TextEx 薄包装 (text, text_end)'),
     ('TEXT_EX',    0x2261b70, 'ImGui::TextEx 最终文本入口 (TextV/TextUnformatted 共用)'),
     ('INPUTTEXT',  0x2259f00, 'ImGui::InputText(label, buf, size, flags, cb, data)'),

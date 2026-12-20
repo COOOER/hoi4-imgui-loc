@@ -45,6 +45,8 @@ UI 注册表指针槽 RVA `0x33E3DD0`，计数 `0x33E3DDC`，条目 0x48 字节�
 | `ImGui::TextV` | `0x2261FC0` | 文本绘制主入口 `TextV(fmt, va_list)` |
 | `ImGui::TextEx`（最终入口） | `0x2261B70` | `TextV` 格式化后与 `TextUnformatted` 共用的最终文本入口 |
 | `TextEx` 薄包装 | `0x2261FB0` | `ImGui::TextUnformatted` 类，rcx=text, rdx=text_end；`jmp 0x2261B70` |
+| `ImGui::TextWrapped` | `0x2256950` | rcx=fmt, ...；内部直接绘制，不经过 `TextEx`/`TextV`，覆盖 `%s: asked %d, unmet %d, present %d` 等包裹文本 |
+| `ImGui::BeginCombo` | `0x22555A0` | rcx=label, rdx=preview, r8d=flags；组合框标签（如 `Mission`）由此绘制 |
 | `ImGui::InputText` | `0x2259F00` | label 在 rcx；6 参数（含回调/用户数据） |
 | `ImGui::RadioButton` | `0x225D990` | rcx=label, rdx=active |
 | `ImGui::BeginTabItem` | `0x2256780` | rcx=label, rdx=p_open, r8d=flags |
@@ -68,6 +70,8 @@ hook 列表由 `tools/gen_hooks.py` 自动生成到 `src/hooks_gen.h`：
 ```python
 TARGETS = [
     ('TEXTV',      0x2261fc0, ...),  # ImGui::TextV
+    ('TEXTWRAP',   0x2256950, ...),  # ImGui::TextWrapped(fmt, ...)
+    ('BEGINCOMBO', 0x22555a0, ...),  # ImGui::BeginCombo(label, preview, flags)
     ('TEXT_RAW',   0x2261fb0, ...),  # TextEx 薄包装
     ('TEXT_EX',    0x2261b70, ...),  # TextEx 最终入口
     ('INPUTTEXT',  0x2259f00, ...),  # ImGui::InputText（6 参数）
@@ -104,6 +108,8 @@ TARGETS = [
 ### 3.2 Detour 的文本替换
 
 - `TextV(fmt, va_list)`：替换 rcx 指向的格式串指针；
+- `TextWrapped`（`TEXTWRAP`，`0x2256950`）：在入口翻译 rcx 的格式串模板，覆盖不经过 `TextEx`/`TextV` 的包裹文本；
+- `BeginCombo`（`BEGINCOMBO`，`0x22555a0`）：替换 rcx 的标签，覆盖组合框标签（如 `Mission` → `任务`）；
 - `TextEx` 最终入口（`TEXT_EX`）：拦截格式化后的整串文本（`rcx=text, rdx=text_end`，按 `rdx-rcx` 切片避免越界），动态 `%s` 参数拼接后的字符串在这里统一翻译；翻译改变指针时把 `text_end` 清零，交给原函数重新计算长度；
 - `InputText`（`INPUTTEXT`）：用 6 参数 detour 完整转发栈上第 5/6 参数，替换 rcx 的 label；
 - `RadioButton` / `BeginTabItem`：替换 rcx 的 label；
@@ -121,6 +127,8 @@ TARGETS = [
    - 战区模板地区行：`western_europe - 11 个地区` → `西欧 - 11 个地区`；
    - `Detectable targets (29)`、`War (engaged > 0.1)`、`Surrender (surrender > 0)` 等动态状态串；
    - 斜杠复合角色：`Advisor/Unit leader` → `顾问/部队指挥官`；
+   - 任务类型等格式化残参：` - <小写键>` 查显式表/本地化词典替换（`西巴尔干 - defense，...` → `西巴尔干 - 防御，...`）；
+   - `TextWrapped` 兜底片段：`: asked ` → `：需求 `、`, unmet ` → `，缺口 `、`, present ` → `，在场 `；
    - 调试串片段替换：`Weight=`/`Score:`/`, PP cost:`/`Rule:`/`Connected With Theatre:`/`Unit:`/`FrontId:`/`Front `/`debugId=`/`state=`/`(defense)`/`Id: `/`Demand:`/`Assigned:`/`ExternalDemand:`/`Armies:`/`Divisions:`/`SectionID:`/`Enemy Provinces:`/`Cached Max Supply:`/`Actual Supply Use:`/`MAJOR - `/`DIST: ` 等；
    - 第二轮补全片段：`ai_will_do = ` → `AI 意愿 = `、`TODO` → `待办`、`Base=`/`Path=`/`NOT IMPLEMENTED` → `基础值=`/`路径=`/`未实现`、`Base value (precomputed): ` → `基础值（预计算）： `、`SUBJECT` → `附庸国`、`Theaters - ` → `战区 - `、`AI Weights - ` → `AI 权重 - `；
    - 特质修正字段 `字段名: 数值`（支持负数、小数与百分号）：查 `hoi4_imgui_dynamic.yml` 后输出 `中文：数值`，覆盖 `production_efficiency_cap_factor`/`defense`/`breakthrough`/`build_cost_ic`/`soft_attack`/`hard_attack`/`armor_value`/`reliability` 等 8 个字段；
@@ -237,6 +245,8 @@ game loc: files=216 keys=131785 dir=C:\SteamLibrary\steamapps\common\Hearts of I
 ai theaters: aliases=28
 files: loc_entries=910 auto_keys=161002 dyn_keys=160 theater_aliases=28 game_loc_files=216 mod_loc_files=328 mod_loc_dirs=32 font=C:\Windows\Fonts\msyh.ttc size=19704352 font_size=18.0 font_index=0 full_cjk=1
 hook TEXTV      rva=0x2261fc0 -> OK
+hook TEXTWRAP   rva=0x2256950 -> OK
+hook BEGINCOMBO rva=0x22555a0 -> OK
 ...
 hook BEGIN      rva=0x223b300 -> OK
 hook FONTDEF    rva=0x22655d0 -> OK
@@ -255,6 +265,6 @@ AddFontDefault(done) atlas=... fonts=2 first=...
 ## 8. 已知限制
 
 - RVA/结构体偏移与 `hoi4.exe` 版本强绑定（校验和见 README），换版本需重新逆向并生成 `hooks_gen.h`；
-- 未覆盖全部 ImGui 控件文本路径（如未出现在截图中的 Combo 内部项等），少量遗漏仍可能英文；
+- 未覆盖全部 ImGui 控件文本路径（如未出现在截图中的 Combo 弹出列表项等），少量遗漏仍可能英文；
 - 翻译后控件 ID 会变化，译文冲突时用 `##ID` 后缀区分；
 - `full_cjk=1` 字体图集约 2.1 万汉字，首次启动/显存开销略高。

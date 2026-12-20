@@ -962,6 +962,19 @@ static uint64_t det_textv(uint64_t a, uint64_t b, uint64_t c, uint64_t d)
     a = (uint64_t)(uintptr_t)tr((const char*)(uintptr_t)a);
     return call_t(HK_TEXTV, a, b, c, d);
 }
+static uint64_t det_textwrap(uint64_t a, uint64_t b, uint64_t c, uint64_t d)
+{
+    /* ImGui::TextWrapped(fmt, ...)：内部直接走 RenderTextWrapped，不经过 TextEx/TextV，
+       因此在入口先翻译格式串模板，解决 %s: asked ... 这类整段漏翻。 */
+    a = (uint64_t)(uintptr_t)tr((const char*)(uintptr_t)a);
+    return call_t(HK_TEXTWRAP, a, b, c, d);
+}
+static uint64_t det_begincombo(uint64_t a, uint64_t b, uint64_t c, uint64_t d)
+{
+    /* ImGui::BeginCombo(label, preview, flags)：标签由组合框内部绘制，不经过 Text 系列 Hook */
+    a = (uint64_t)(uintptr_t)tr((const char*)(uintptr_t)a);
+    return call_t(HK_BEGINCOMBO, a, b, c, d);
+}
 static uint64_t det_text_raw(uint64_t a, uint64_t b, uint64_t c, uint64_t d)
 {
     const char* t = tr((const char*)(uintptr_t)a);
@@ -1061,6 +1074,8 @@ static void install_all_hooks(void)
     hook_name[HK_##name] = #name;
     /* 逐个显式映射（名称不一一对应，避免宏拼接出错） */
     detour_table[HK_TEXTV]      = (void*)det_textv;
+    detour_table[HK_TEXTWRAP]   = (void*)det_textwrap;
+    detour_table[HK_BEGINCOMBO] = (void*)det_begincombo;
     detour_table[HK_TEXT_RAW]   = (void*)det_text_raw;
     detour_table[HK_TEXT_C1]    = (void*)det_text_c1;
     detour_table[HK_TEXT_C2]    = (void*)det_text_c2;
