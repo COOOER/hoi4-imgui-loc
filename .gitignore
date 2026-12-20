@@ -9,3 +9,7 @@ __pycache__/
 .vs/
 .vscode/
 .idea/
+
+# 迭代备份目录需要完整保留（含历史 .log / .bak 文件）
+!iterations/
+!iterations/**

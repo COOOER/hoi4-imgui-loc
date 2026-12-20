@@ -1,0 +1,785 @@
+﻿l_simp_chinese:
+ # ============================================================
+ # 海藻怡电台 —— 钢铁雄心4 ImGui 调试界面中文化 本地化文件
+ # 用法：直接修改引号内的文字；%s / %d / %.2f / ##ID 等占位符须原样保留。
+ # key 为原英文串的 FNV1a-32 哈希（IMG_xxxxxxxx），不要改 key。
+ # 带下划线 / GFX_ / 全大写的条目多为内部 ID，不一定显示，可不用翻译。
+ # ============================================================
+ IMG_F512C152:0 "invite_countries_window" # 0x2ab7e98
+ IMG_8465BF6B:0 "show_unavailable_checkbox" # 0x2ab7eb0
+ IMG_6ACEDE69:0 "invite_button" # 0x2ab7ed0
+ IMG_B0D774D1:0 "utton" # 0x2ab7ed8
+ IMG_D762FC42:0 "sort_desire_arrow" # 0x2ab7ee0
+ IMG_1224679C:0 "sort_desire" # 0x2ab7ef8
+ IMG_770762A5:0 "ire" # 0x2ab7f00
+ IMG_C9292757:0 "sort_name_arrow" # 0x2ab7f08
+ IMG_A734CD8E:0 "e_arrow" # 0x2ab7f10
+ IMG_440E1D7B:0 "row" # 0x2ab7f14
+ IMG_AA939043:0 "faction_countries_window" # 0x2ab7fa8
+ IMG_950CE01B:0 "sort_influence_arrow" # 0x2ab7fc8
+ IMG_186AE92B:0 "rrow" # 0x2ab7fd8
+ IMG_C72EF68D:0 "sort_influence" # 0x2ab7fe0
+ IMG_18725DD1:0 "luence" # 0x2ab7fe8
+ IMG_5C299A95:0 "ce" # 0x2ab7fec
+ IMG_6E6E74AC:0 "kick_from_faction_country_item" # 0x2ab7ff0
+ IMG_03AD6681:0 "FPP" # 0x2ab8010
+ IMG_A086B2CB:0 "leader_border" # 0x2ab8018
+ IMG_9D40E822:0 "remove_from_faction_button" # 0x2ab8028
+ IMG_BFC2EDF6:0 "ion_button" # 0x2ab8038
+ IMG_61342FD0:0 "on" # 0x2ab8040
+ IMG_3DADFFDA:0 "COUNTRY_FPP_ITEM" # 0x2ab8048
+ IMG_D7E62E31:0 "KICKEE" # 0x2ab805c
+ IMG_79FBD82C:0 "KICK_FROM_FACTION_ACTION_TEXT" # 0x2ab8068
+ IMG_DAC65EE0:0 "FACTION_LEADER_TITLE" # 0x2ab8088
+ IMG_991F0E19:0 "invite_country_item" # 0x2ab80a0
+ IMG_0EFC66EC:0 "sign_icon" # 0x2ab80b8
+ IMG_4A0C9D8F:0 "GFX_trigger_yes" # 0x2ab80c8
+ IMG_F3723F83:0 "GFX_trigger_no" # 0x2ab80d8
+ IMG_CB2ED46C:0 " Specialization: " # 0x2ab8238
+ IMG_8FD0A454:0 "Become spymaster" # 0x2ab8250
+ IMG_C79803B4:0 "Found no ID string for CAIPoliticalMinister::SWeightedEntry" # 0x2ab8268
+ IMG_45C1AD00:0 "unhandled" # 0x2ab82a8
+ IMG_C4E4AF85:0 "[decision] " # 0x2ab82b8
+ IMG_C9D52AAC:0 "n] " # 0x2ab82c0
+ IMG_6260D561:0 "[targeted decision] " # 0x2ab82c8
+ IMG_DC6A97A8:0 "[idea] " # 0x2ab82e0
+ IMG_9ECA0542:0 "[advisor " # 0x2ab82e8
+ IMG_A5A6AC5F:0 ") to " # 0x2ab82f4
+ IMG_61DE2C48:0 "[mio policy] " # 0x2ab8300
+ IMG_5782CBB3:0 "[Recruit scientist] " # 0x2ab8310
+ IMG_26B721E9:0 "No AI or PoliticalMinister" # 0x2ab8328
+ IMG_0AB0E2EC:0 "Weight=" # 0x2ab8348
+ IMG_392238B8:0 ", PP cost: " # 0x2ab8350
+ IMG_4339445F:0 "AI PP spending" # 0x2ab8360
+ IMG_24544D55:0 "启用 AI 视图显示详细信息" # 0x2ab8370 Enable AI view to show details
+ IMG_1C967FDD:0 "Showing political power spending of %s" # 0x2ab8390
+ IMG_D61C7FBC:0 "No AI" # 0x2ab83b8
+ IMG_B17226B2:0 "AI template roles" # 0x2ab83c0
+ IMG_B9CCC515:0 "%s (prio: %s, weight: %s, pick: %s%%)" # 0x2ab83d8
+ IMG_9D2B947B:0 "Target templates:" # 0x2ab8400
+ IMG_11CD0572:0 "->" # 0x2ab8414
+ IMG_5F055872:0 "%s %s (upgrade prio: %s)" # 0x2ab8418
+ IMG_317E1D93:0 "Best (all): " # 0x2ab8438
+ IMG_11FECABC:0 "l): " # 0x2ab8440
+ IMG_94EDA8C8:0 "match: %s" # 0x2ab8448
+ IMG_2B474784:0 "Best (role): " # 0x2ab8458
+ IMG_9F36055B:0 "le): " # 0x2ab8460
+ IMG_545A5801:0 "There is no existing template with correct role" # 0x2ab8468
+ IMG_C2CB549E:0 "replace with '%s' at match %s (target_min_match: %s)" # 0x2ab8498
+ IMG_172B9080:0 "Ai Templates" # 0x2ab84d0
+ IMG_BC73A13D:0 "Tag: %s" # 0x2ab84e0
+ IMG_A49105C0:0 "AI View needs to be enabled to continue" # 0x2ab84e8
+ IMG_E050A294:0 "Desire <3" # 0x2ab8510
+ IMG_7C53D189:0 "Nr Active Divisions: %i" # 0x2ab8520
+ IMG_89650C48:0 "Nr Wanted Divisions: %i" # 0x2ab8538
+ IMG_01BD9903:0 "breakdown [nr wanted]" # 0x2ab8550
+ IMG_2ABFDD5C:0 "From fronts:    %i * %.2f = %.2f" # 0x2ab8568
+ IMG_F48B4C12:0 "From factories: %i * %.2f = %.2f" # 0x2ab8590
+ IMG_EE975CF3:0 "From manpower:  %i * %.2f = %.2f" # 0x2ab85b8
+ IMG_CE420C8D:0 "Threat factor:  %.2f" # 0x2ab85e0
+ IMG_F02330C4:0 "(note that other factors can also affect, like type of government, being at war, having a dangerous neighbor, etc)" # 0x2ab8600
+ IMG_01B9E11E:0 "Error: the array of division template is not aligned with the needs. Make sure the AI has ticked a few hours." # 0x2ab8680
+ IMG_902B7E39:0 "Role" # 0x2ab86f0
+ IMG_B3D0C37A:0 "Current" # 0x2ab86f8
+ IMG_B6FC6D98:0 "Being Built" # 0x2ab8700
+ IMG_702A3D0E:0 "Total Being Built" # 0x2ab8710
+ IMG_3CDEC8A0:0 "Includes divisions with unfulfilled equipment requests" # 0x2ab8728
+ IMG_3ACE3FB2:0 "ns with unfulfilled equipment requests" # 0x2ab8738
+ IMG_7BC705D4:0 "led equipment requests" # 0x2ab8748
+ IMG_C1B657CA:0 "quests" # 0x2ab8758
+ IMG_46454E70:0 "ts" # 0x2ab875c
+ IMG_4080E105:0 "%.1f" # 0x2ab8760
+ IMG_3CB9C16B:0 "%i" # 0x2ab8768
+ IMG_A59CDDF9:0 "AI 师生产" # 0x2ab8770 AI Division Production
+ IMG_CD1F642D:0 "Best equipment variant by role" # 0x2ab8788
+ IMG_8433B026:0 "Variant" # 0x2ab87a8
+ IMG_CDA76F80:0 "Matching (0..1)" # 0x2ab87b0
+ IMG_BE2CAA81:0 "Equipment upgrade targets" # 0x2ab87c0
+ IMG_41F59644:0 "To" # 0x2ab87dc
+ IMG_E69CE202:0 "Transition" # 0x2ab87e0
+ IMG_C7220151:0 "Available roles" # 0x2ab87f0
+ IMG_2048170D:0 "Role priority: %s" # 0x2ab8800
+ IMG_CE241764:0 "%s (%s)" # 0x2ab8818
+ IMG_B798AEE6:0 "Available equipment variants" # 0x2ab8820
+ IMG_3139F71F:0 "Ai Equipment" # 0x2ab8840
+ IMG_B8E2AEB2:0 "GoTo " # 0x2ab8858
+ IMG_000090E4:0 "Should receive %i units" # 0x2ab8860
+ IMG_6A5F6BB6:0 "%i assigned units" # 0x2ab8878
+ IMG_9FD2B79C:0 "AIFC unit was not a division" # 0x2ab8890
+ IMG_761F0DE6:0 "GoTo" # 0x2ab88b0
+ IMG_5A2DC50E:0 "Army: " # 0x2ab88b8
+ IMG_4D9BE46B:0 ", led by" # 0x2ab88c0
+ IMG_E0F0639C:0 "%i strategic Targets (%i flood-fill iterations):" # 0x2ab88d0
+ IMG_74FA63BB:0 "VP" # 0x2ab8904
+ IMG_2FA3A680:0 "Naval base" # 0x2ab8908
+ IMG_8308D851:0 "Supply hub" # 0x2ab8918
+ IMG_311D1AD1:0 "Target type not set" # 0x2ab8928
+ IMG_45200722:0 "Score: %s - %s target in %s (cost: %s)" # 0x2ab8940
+ IMG_E3B0C489:0 "计算目标" # 0x2ab8968 Calculate Targets
+ IMG_7B15A3A9:0 "%i enemies: %s" # 0x2ab8980
+ IMG_928E9631:0 "Reselect Target" # 0x2ab8990
+ IMG_5F11513A:0 "Freshness: %s" # 0x2ab89a0
+ IMG_D5EBCB43:0 "Showing fronts of %s" # 0x2ab89b0
+ IMG_C5804277:0 "No AI or MilitaryMinister" # 0x2ab89c8
+ IMG_0679E1E6:0 "=> " # 0x2ab89e4
+ IMG_DDBAB000:0 "###" # 0x2ab89e8
+ IMG_65CF1544:0 ", Front " # 0x2ab89f0
+ IMG_3A627DB5:0 "AIFC score=" # 0x2ab8a00
+ IMG_7398449A:0 "Score breakdown" # 0x2ab8a10
+ IMG_2F89C607:0 "Total: %s" # 0x2ab8a20
+ IMG_0989AB51:0 "  %s" # 0x2ab8a2c
+ IMG_AB60CA78:0 "Showing units of %s" # 0x2ab8a38
+ IMG_CEF43298:0 "Score=" # 0x2ab8a4c
+ IMG_2113A9B4:0 "Front info" # 0x2ab8a58
+ IMG_ABE87D45:0 "Unit info" # 0x2ab8a68
+ IMG_71C114B1:0 "AI Force Concentration" # 0x2ab8a78
+ IMG_AADCE294:0 "No AI " # 0x2ab8a90
+ IMG_7B88EFB7:0 "Planning: %3i%%" # 0x2ab8aa0
+ IMG_43BE2EBC:0 "Entrenched: %3i%%" # 0x2ab8ab8
+ IMG_34DDB421:0 "%-12s: %2i (member of %s)" # 0x2ab8ad0
+ IMG_C3DCC3F3:0 "%-12s: %2i" # 0x2ab8af0
+ IMG_1758B7D5:0 " Actual Supply Use: " # 0x2ab8b00
+ IMG_AF1CABA6:0 "Cached Max Supply: " # 0x2ab8b18
+ IMG_FA63E1BC:0 "Recalc Supply" # 0x2ab8b30
+ IMG_2DCD2862:0 "Unit desire: %i/%i/%i, Front importance: %i" # 0x2ab8b40
+ IMG_86EA9E8C:0 "Armies: %i" # 0x2ab8b70
+ IMG_F54958B3:0 "Divisions: %i" # 0x2ab8b80
+ IMG_11ACA1F3:0 "SectionID: " # 0x2ab8b90
+ IMG_F9A00F31:0 "D: " # 0x2ab8b98
+ IMG_64C799AC:0 "Enemy Provinces: " # 0x2ab8ba0
+ IMG_58DE2772:0 "Normal" # 0x2ab8bb4
+ IMG_AE74EEF7:0 "Invasions" # 0x2ab8bc0
+ IMG_556DA49B:0 "Buffer" # 0x2ab8bcc
+ IMG_5D27D288:0 "Front " # 0x2ab8bd4
+ IMG_53423E2D:0 " ExternalDemand: " # 0x2ab8be0
+ IMG_09DD5E77:0 " Assigned:" # 0x2ab8bf8
+ IMG_6A98C4BA:0 " Demand:" # 0x2ab8c08
+ IMG_9C2DCF2A:0 "Id: " # 0x2ab8c14
+ IMG_130825F6:0 "Volunteer front " # 0x2ab8c20
+ IMG_4FD94439:0 "AI Fronts" # 0x2ab8c38
+ IMG_525B012A:0 "%s (%i)" # 0x2ab8c78
+ IMG_48332E9D:0 "null (%i)" # 0x2ab8c80
+ IMG_B0868309:0 "invalid (%i)" # 0x2ab8c90
+ IMG_B461B07C:0 "Unhandled enum value" # 0x2ab8ca0
+ IMG_1BF801F1:0 "Related strategies" # 0x2ab8cb8
+ IMG_698420E9:0 "%s:" # 0x2ab8cd0
+ IMG_639A9B11:0 "Mission desire" # 0x2ab8cd8
+ IMG_19DC307E:0 "Default" # 0x2ab8ce8
+ IMG_ACEDFCB5:0 "%s%s" # 0x2ab8cf0
+ IMG_13E86904:0 "No area covering province " # 0x2ab8cf8
+ IMG_D6E363B6:0 "Area %i: %.3f" # 0x2ab8d18
+ IMG_49573C58:0 "Areas (%s): %.3f" # 0x2ab8d28
+ IMG_7965C160:0 "No map mode manager" # 0x2ab8d40
+ IMG_208463D4:0 "AI View is needed to disable rendering during AI update" # 0x2ab8d58
+ IMG_F0236A40:0 "Unit Controller State Min. Divs." # 0x2ab8d90
+ IMG_12CA8ABC:0 "Unit Controller State Weight" # 0x2ab8db8
+ IMG_293F0833:0 "Unit Controller ProvinceWeight" # 0x2ab8dd8
+ IMG_1B09D3BF:0 "AI Areas Priority" # 0x2ab8df8
+ IMG_626BC606:0 "AI Front Importance" # 0x2ab8e10
+ IMG_304FF7FB:0 "None" # 0x2ab8e24
+ IMG_DE68CA58:0 "Select a division to see the weight associated with its garisoning order. Note that you might need to tick a few hours." # 0x2ab8e30
+ IMG_599DA6CA:0 "This map mode requires AI view to be enabled" # 0x2ab8ea8
+ IMG_7B18E9CF:0 "from recruitment" # 0x2ab8f20
+ IMG_E492CB28:0 "surplus to produce for fielded divisions" # 0x2ab8f60
+ IMG_99C65FB2:0 "surplus to produce for garrison" # 0x2ab8fc0
+ IMG_BF125944:0 "Strategy" # 0x2ab8fe0
+ IMG_36E8B900:0 "Id" # 0x2ab8fec
+ IMG_D147F96A:0 "Value" # 0x2ab8ff0
+ IMG_D0522E6C:0 "Archetype" # 0x2ab8ff8
+ IMG_85E53DB9:0 "Need Equipment" # 0x2ab9008
+ IMG_0681227A:0 "Needed Factories" # 0x2ab9018
+ IMG_B6AC1A63:0 "Assigned Factories" # 0x2ab9030
+ IMG_0AA4A2C1:0 "AI Role" # 0x2ab9048
+ IMG_67AFE946:0 "Best variant for role: %s %s (%s)" # 0x2ab9050
+ IMG_C08882AE:0 "Requires AI view" # 0x2ab9078
+ IMG_8250B1C8:0 "显示无工厂装备" # 0x2ab9090 Show equipment with zero factories
+ IMG_10940ECC:0 "Show strategies with a value of zero" # 0x2ab90b8
+ IMG_D8649644:0 "清除缓存" # 0x2ab90e0 Clear cache
+ IMG_B7123244:0 "Should not be needed but would fix issues with equipment being associated with the wrong archetype" # 0x2ab90f0
+ IMG_3933F5F0:0 "eded but would fix issues with equipment being associated with the wrong archetype" # 0x2ab9100
+ IMG_392DD944:0 "ix issues with equipment being associated with the wrong archetype" # 0x2ab9110
+ IMG_E8ACCC2E:0 "quipment being associated with the wrong archetype" # 0x2ab9120
+ IMG_85223F71:0 "ssociated with the wrong archetype" # 0x2ab9130
+ IMG_ECD77F04:0 "he wrong archetype" # 0x2ab9140
+ IMG_4C4E523E:0 "pe" # 0x2ab9150
+ IMG_20EC58BD:0 "BY_STRATEGY_WAR_PREP" # 0x2ab9158
+ IMG_A484710B:0 "FOCUS_TARGETTING_IT" # 0x2ab9170
+ IMG_A63F3D8F:0 "ITS_FOCUS_TARGETTING_US" # 0x2ab9188
+ IMG_92572E1E:0 "Live state" # 0x2ab91a0
+ IMG_8869F527:0 "Surrender level" # 0x2ab91b0
+ IMG_476A6100:0 "  (halts training)" # 0x2ab91c0
+ IMG_DC9FC96C:0 "In active combat" # 0x2ab91d8
+ IMG_BE3BF023:0 "%d  (%s)%s" # 0x2ab91f0
+ IMG_C2C89E34:0 "Imminent-war signals" # 0x2ab9200
+ IMG_53FA5BE8:0 "%d%s" # 0x2ab9218
+ IMG_4D1F090C:0 "Training halted?" # 0x2ab9220
+ IMG_FAE4B1AD:0 "Imminent-war signal details" # 0x2ab9238
+ IMG_41314139:0 "Reason" # 0x2ab9254
+ IMG_344473B4:0 "Detail" # 0x2ab925c
+ IMG_BC949F67:0 "%s = %d" # 0x2ab9268
+ IMG_D5B1A1BE:0 "Deploy thresholds (DEPLOY_MIN_*)" # 0x2ab9270
+ IMG_DEF86A29:0 "Tier" # 0x2ab9294
+ IMG_5C1D3AE7:0 "Min training" # 0x2ab92a0
+ IMG_1D8504C7:0 "Min equipment" # 0x2ab92b0
+ IMG_0377DEED:0 "Peace (default)" # 0x2ab92c0
+ IMG_72273274:0 "War (engaged > " # 0x2ab92d0
+ IMG_C4F358C6:0 "Surrender (surrender > 0)" # 0x2ab92e0
+ IMG_CEE060B2:0 "Surrender tier subtracts (surrender * 0.5) on top, plus a per-call random offset of +/-0.10." # 0x2ab9300
+ IMG_55E12A84:0 "Per-army training gates" # 0x2ab9360
+ IMG_5A752B72:0 "Define" # 0x2ab9378
+ IMG_A5EA0DA3:0 "Trigger" # 0x2ab9380
+ IMG_09ADFAB6:0 "halt when engaged ratio > %s" # 0x2ab9388
+ IMG_82D4455E:0 "abort when supply < %s" # 0x2ab93a8
+ IMG_F17900FD:0 "abort when equipment < %s" # 0x2ab93c0
+ IMG_33A2C324:0 "won't start until supply >= %s" # 0x2ab93e0
+ IMG_40A91F47:0 "won't start until equipment >= %s" # 0x2ab9400
+ IMG_837505BB:0 "stop when >= %s of group at TRAINING_MAX_LEVEL" # 0x2ab9428
+ IMG_FA28BCEF:0 " (reverse " # 0x2ab9458
+ IMG_86589A5C:0 "Ai Strategy" # 0x2ab9468
+ IMG_BFE1504D:0 "Map modes" # 0x2ab9478
+ IMG_7A1BD038:0 "Active strategies" # 0x2ab9488
+ IMG_B430E382:0 "Strategy values" # 0x2ab94a0
+ IMG_E9269C2A:0 "Equipment production" # 0x2ab94b0
+ IMG_5CAEB9EC:0 "Research" # 0x2ab94c8
+ IMG_5612D4E6:0 "Operatives Missions" # 0x2ab94d8
+ IMG_885F2857:0 "Training" # 0x2ab94f0
+ IMG_EA274075:0 "Show empty" # 0x2ab9500
+ IMG_C646A2C9:0 "搜索" # 0x2ab950c Search
+ IMG_F9F00A99:0 "%s: %i" # 0x2ab9514
+ IMG_3A355BD2:0 "Token" # 0x2ab951c
+ IMG_62DCD241:0 "Weighted Value" # 0x2ab9528
+ IMG_F47B3A89:0 "Connected With Theatre: " # 0x2ab9620
+ IMG_83F11071:0 " Score: " # 0x2ab9640
+ IMG_984AE899:0 " FrontId: " # 0x2ab9650
+ IMG_69568185:0 "Unit: " # 0x2ab965c
+ IMG_8E062137:0 ": " # 0x2ab9660
+ IMG_FDE1B4EC:0 "State: " # 0x2ab9668
+ IMG_2F49FD0A:0 "e: " # 0x2ab966c
+ IMG_5797EA6A:0 "Delete" # 0x2ab9670
+ IMG_30EFE843:0 "Edit " # 0x2ab9678
+ IMG_111D5946:0 "StateList " # 0x2ab9680
+ IMG_3F1083FD:0 "UnitList " # 0x2ab9690
+ IMG_AECDFB20:0 "UnitList AreaDefense" # 0x2ab96a0
+ IMG_4980C380:0 "FrontList " # 0x2ab96b8
+ IMG_B616313A:0 "Connections " # 0x2ab96c8
+ IMG_06AAF538:0 " Y:" # 0x2ab96d8
+ IMG_10AD438D:0 " X:" # 0x2ab96dc
+ IMG_AC5DF0CB:0 "Theatre Id: " # 0x2ab96e0
+ IMG_B68AC9D4:0 "AI Theatre" # 0x2ab96f0
+ IMG_737509D9:0 "启用 AI 视图" # 0x2ab9700 Enable AI View
+ IMG_139F3BFC:0 "Enable TheatreSystem" # 0x2ab9710
+ IMG_9885EC45:0 "Enable Map View" # 0x2ab9728
+ IMG_5933A84D:0 "Regenerate Ai Theatres" # 0x2ab9738
+ IMG_F8835433:0 "Tag" # 0x2ab9750
+ IMG_4194E8A2:0 "Unassign All Unts" # 0x2ab9758
+ IMG_D98F84FF:0 "Showing theatres of %s" # 0x2ab9770
+ IMG_19D58323:0 "FlowUnits Prepass Stats" # 0x2ab9788
+ IMG_33F94789:0 "Unit Pool: %d total, %d active (scored), %d skipped" # 0x2ab97a0
+ IMG_76919EDA:0 "  Skipped - In Combat: %d" # 0x2ab97d8
+ IMG_31706628:0 "  Skipped - Naval Transfer: %d" # 0x2ab97f8
+ IMG_9D7FDA65:0 "  Skipped - Understaffed Front: %d" # 0x2ab9818
+ IMG_C9826C02:0 "Fronts: %d" # 0x2ab9840
+ IMG_8B96FB68:0 "Score Evaluations: %d (saved %d)" # 0x2ab9850
+ IMG_5E2AA760:0 "(mission specific)" # 0x2ab9878
+ IMG_636B0AB3:0 "(generic)" # 0x2ab9890
+ IMG_65BE53BC:0 "none (exercise)" # 0x2ab98a0
+ IMG_B3994DC9:0 "none (interc.)" # 0x2ab98b0
+ IMG_A5C8051E:0 "superiority" # 0x2ab98c0
+ IMG_86F8714B:0 "ity" # 0x2ab98c8
+ IMG_B69F32DD:0 "interception" # 0x2ab98d0
+ IMG_583816D7:0 "tion" # 0x2ab98d8
+ IMG_F6E9184B:0 "strat. bomb" # 0x2ab98e0
+ IMG_A92F4DF1:0 "omb" # 0x2ab98e8
+ IMG_B7999803:0 "barrage" # 0x2ab98f0
+ IMG_2C41499C:0 "age" # 0x2ab98f4
+ IMG_AE86B2B7:0 "naval strike" # 0x2ab98f8
+ IMG_F567C438:0 "rike" # 0x2ab9900
+ IMG_C85CBD6E:0 "kamikaze" # 0x2ab9908
+ IMG_E32DEF98:0 "port strike" # 0x2ab9918
+ IMG_A2F4CBC8:0 "ike" # 0x2ab9920
+ IMG_8D39D44C:0 "logi. strike" # 0x2ab9928
+ IMG_4B0DBF9E:0 "air supply" # 0x2ab9938
+ IMG_5031D676:0 "ly" # 0x2ab9940
+ IMG_9178AE67:0 "mine plant" # 0x2ab9948
+ IMG_4936489F:0 "nt" # 0x2ab9950
+ IMG_2A58977E:0 "mine sweep" # 0x2ab9958
+ IMG_4C2C1FF4:0 "recon" # 0x2ab9964
+ IMG_645E28EA:0 "nav. patrol" # 0x2ab9970
+ IMG_2D0DF946:0 "rol" # 0x2ab9978
+ IMG_722E8B21:0 "nuclear" # 0x2ab9980
+ IMG_DD1C9DDC:0 "sam" # 0x2ab9988
+ IMG_326D160E:0 "unrecognized" # 0x2ab9990
+ IMG_98D546AB:0 "ized" # 0x2ab9998
+ IMG_7A98CABD:0 "Air-wing" # 0x2ab99a0
+ IMG_1AC0E797:0 "Carrier" # 0x2ab99c8
+ IMG_76EC78F2:0 "Planes" # 0x2ab99d0
+ IMG_7EC9A445:0 "%s (deleted)" # 0x2ab99e8
+ IMG_7A1E8F44:0 "Disruption" # 0x2ab9a38
+ IMG_8BA9331D:0 "Attack" # 0x2ab9a44
+ IMG_1878A5D8:0 "Agility" # 0x2ab9a50
+ IMG_513CB799:0 "passed" # 0x2ab9ac4
+ IMG_BA951930:0 "Aggressiveness: %s" # 0x2ab9ad0
+ IMG_9A067F5D:0 "Time of day: %s" # 0x2ab9ae8
+ IMG_335A81C3:0 "Any coverage: %s" # 0x2ab9af8
+ IMG_8318A75D:0 "Any effective planes: %s" # 0x2ab9b10
+ IMG_BCC2AF80:0 "%s / %s" # 0x2ab9b30
+ IMG_F323F7BF:0 "Base superiority stat: %s" # 0x2ab9b38
+ IMG_451F2801:0 "Disruption after reduction: %s" # 0x2ab9b58
+ IMG_26079C6D:0 "Disruption taken: %s" # 0x2ab9b78
+ IMG_1FF1CD25:0 "Received reduction: %s" # 0x2ab9b90
+ IMG_538D49AD:0 "Contributed reduction: %s" # 0x2ab9ba8
+ IMG_B50FAAA0:0 "Base attack stat: %s" # 0x2ab9bc8
+ IMG_45BAD382:0 "Attack factor: %s" # 0x2ab9be0
+ IMG_6EA76320:0 "Base defense stat: %s" # 0x2ab9bf8
+ IMG_747DA48C:0 "Defense factor: %s" # 0x2ab9c10
+ IMG_C0BE71F9:0 "Base agility stat: %s" # 0x2ab9c28
+ IMG_0157AED5:0 "Agility factor: %s" # 0x2ab9c40
+ IMG_0F4981A1:0 "Divisions: %s" # 0x2ab9c58
+ IMG_213C8126:0 "Ships: %s" # 0x2ab9c68
+ IMG_DDF5742D:0 "Railway guns: %s" # 0x2ab9c78
+ IMG_B4D27E1A:0 "Logistics: %s" # 0x2ab9c90
+ IMG_90FC592C:0 "Buildings: %s" # 0x2ab9ca0
+ IMG_4160D20C:0 "Planes: %s" # 0x2ab9cb0
+ IMG_9B0492F9:0 "AA: %s" # 0x2ab9cbc
+ IMG_048C6AB0:0 "Intercepted en route: %s" # 0x2ab9cc8
+ IMG_A0F7DBD8:0 "Disrupted planes: %s" # 0x2ab9ce8
+ IMG_544CDD2C:0 "Base surface detection stat: %s" # 0x2ab9d00
+ IMG_B73895A4:0 "Mission type multiplier: %s" # 0x2ab9d20
+ IMG_F9598EC2:0 "Air superiority coverage: %s" # 0x2ab9d40
+ IMG_B6938489:0 "Disruption factor: %s" # 0x2ab9d60
+ IMG_5982F800:0 "Air spotter detection define: %s" # 0x2ab9d78
+ IMG_A5AE2FAD:0 "Normalized wing size define: %s" # 0x2ab9da0
+ IMG_48FC16C3:0 "Base sub detection stat: %s" # 0x2ab9dc0
+ IMG_A8147194:0 "LOCATION ERROR" # 0x2ab9de0
+ IMG_BB7FDA9E:0 "Province %d" # 0x2ab9e70
+ IMG_041E9B78:0 "Province used during this country's air vs air attack step to determine certain modifiers." # 0x2ab9e80
+ IMG_81308FCF:0 "No air vs air combat" # 0x2ab9ee0
+ IMG_E34E1CEE:0 "Superiority: %s%%" # 0x2ab9ef8
+ IMG_ABC0F49D:0 "Friendly superiority: %s" # 0x2ab9f10
+ IMG_2C68F36C:0 "Enemy superiority: %s" # 0x2ab9f30
+ IMG_FD8B565F:0 "Detection vs" # 0x2ab9f48
+ IMG_6BA3048E:0 "Radar efficiency: %s" # 0x2ab9f58
+ IMG_7ADF37BD:0 "Base detection: %s" # 0x2ab9f70
+ IMG_B23EA2CD:0 "%s: %s%%" # 0x2ab9f88
+ IMG_7D5E377B:0 "Currently %d air-wings are assigned to this region of which %d have mission(s) selected and %d are active. Air-wings in transfer are not shown." # 0x2ab9fa0
+ IMG_686EC22C:0 "country_selection" # 0x2aba030
+ IMG_00CC99E1:0 "The most recent air region update included no air-wings." # 0x2aba048
+ IMG_FE50B8B9:0 "%d air-wings in this region was included in most recent air region update." # 0x2aba090
+ IMG_B6702612:0 "%d air-wings passing through this region was included in most recent air region update" # 0x2aba0e0
+ IMG_C31C6447:0 "Air missions in region" # 0x2aba138
+ IMG_9B56F1AA:0 "Select a strategic region." # 0x2aba150
+ IMG_3D8D07F4:0 "Region %d %s." # 0x2aba170
+ IMG_A3CA57D3:0 "No air update data has been captured yet." # 0x2aba180
+ IMG_15695464:0 "Last update ran %d hours ago." # 0x2aba1b0
+ IMG_1F6A5B16:0 "At the time it was %s in the region." # 0x2aba1d0
+ IMG_1C21E72F:0 "Night coverage: %s" # 0x2aba1f8
+ IMG_56E970C4:0 "No countries were present during last update." # 0x2aba210
+ IMG_7EE405E0:0 "has_dlc = \"" # 0x2aba260
+ IMG_EFF1F04E:0 "slot = " # 0x2aba270
+ IMG_F8F003B2:0 " = " # 0x2aba274
+ IMG_58AE0509:0 "idea_token = " # 0x2aba278
+ IMG_E89A3D3B:0 "en = " # 0x2aba280
+ IMG_5265092C:0 "character_export/" # 0x2aba288
+ IMG_AAEB245A:0 "recruit_character = " # 0x2aba2a0
+ IMG_97B94002:0 "r = " # 0x2aba2b0
+ IMG_9FE6161D:0 "character_export/characters/" # 0x2aba2b8
+ IMG_FCFDD6D3:0 "/characters/" # 0x2aba2c8
+ IMG_156C7EB0:0 "ers/" # 0x2aba2d0
+ IMG_FC6EF2F9:0 "Characters" # 0x2aba2d8
+ IMG_7E40E56A:0 "Characters of %s" # 0x2aba2e8
+ IMG_92F77BC3:0 "Advisor" # 0x2aba300
+ IMG_26F68BCE:0 "Country leader" # 0x2aba308
+ IMG_1FFD1024:0 "Unit leader" # 0x2aba318
+ IMG_DCDE3A11:0 "Scientist" # 0x2aba328
+ IMG_C7B76E99:0 "Converted" # 0x2aba338
+ IMG_B07D4BD2:0 "Non converted" # 0x2aba348
+ IMG_DCDC08D8:0 "Write Current Nation Characters" # 0x2aba358
+ IMG_A9C62FC1:0 "Write All Characters" # 0x2aba378
+ IMG_CB7E2CC1:0 "Character scope not supported yet" # 0x2aba390
+ IMG_5DC8F04F:0 "Event Graph" # 0x2aba3b8
+ IMG_5841FF26:0 "left pane" # 0x2aba3c8
+ IMG_F9F331A4:0 "settings window" # 0x2aba3d8
+ IMG_FC4E0A96:0 "切换完整图表" # 0x2aba3e8 Toggle full graph
+ IMG_A01BF09C:0 "namespace window" # 0x2aba400
+ IMG_094F0973:0 "search window" # 0x2aba418
+ IMG_A49A3EEF:0 "information window" # 0x2aba428
+ IMG_F3BBA371:0 "node graph pane" # 0x2aba440
+ IMG_EFA4F28F:0 "StatWeightings missing value" # 0x2aba540
+ IMG_03B73F7F:0 "No Archetypes specified!" # 0x2aba560
+ IMG_D18FF018:0 "Choose category" # 0x2aba580
+ IMG_B4783908:0 "Choose scoring weights" # 0x2aba590
+ IMG_93672B90:0 "Set negative weights for what you want to avoid (e.g. cost) and positive weights for what you want" # 0x2aba5b0
+ IMG_E2EC0B09:0 "Reset weights" # 0x2aba618
+ IMG_4E7A3B4A:0 "%.2f" # 0x2aba628
+ IMG_B4A53471:0 "min bound##" # 0x2aba630
+ IMG_22E8D729:0 "d##" # 0x2aba638
+ IMG_281B59FF:0 "max bound##" # 0x2aba640
+ IMG_D8C4FBAD:0 "min##" # 0x2aba64c
+ IMG_938D0797:0 "max##" # 0x2aba654
+ IMG_5C222BD3:0 "XP pl0x" # 0x2aba660
+ IMG_2A05F57F:0 "Too lazy to earn your own XP? Click here and become rich!" # 0x2aba668
+ IMG_372E00A4:0 " your own XP? Click here and become rich!" # 0x2aba678
+ IMG_C148D77F:0 "ick here and become rich!" # 0x2aba688
+ IMG_B3CD16F9:0 "ome rich!" # 0x2aba698
+ IMG_ABEC6B3E:0 "Find new design" # 0x2aba6a8
+ IMG_9750B0D6:0 "Found no available equipment. Have you researched the stuff yet?" # 0x2aba6c0
+ IMG_E078157A:0 "Click this button to generate a design" # 0x2aba708
+ IMG_F72BE318:0 "n to generate a design" # 0x2aba718
+ IMG_FB31C5CF:0 "design" # 0x2aba728
+ IMG_412075B8:0 "gn" # 0x2aba72c
+ IMG_A765904F:0 "It took %ld ms to generate the design" # 0x2aba730
+ IMG_866F3813:0 "Error: %s" # 0x2aba758
+ IMG_715FB5AF:0 "IC_COST" # 0x2aba7a8
+ IMG_E2B122F3:0 "THRUST" # 0x2aba7b0
+ IMG_AA943764:0 "AIR_ATTACK" # 0x2aba7b8
+ IMG_C15BC284:0 "AIR_DEFENSE" # 0x2aba7c8
+ IMG_AFDDD818:0 "AGILITY" # 0x2aba7d8
+ IMG_8A089745:0 "AIR_SUPERIORITY" # 0x2aba7e0
+ IMG_2614057C:0 "NAVAL_ATTACK" # 0x2aba7f0
+ IMG_930CAF57:0 "NAVAL_TARGETING" # 0x2aba800
+ IMG_DEF9962B:0 "GROUND_ATTACK" # 0x2aba810
+ IMG_445EE74E:0 "STRAT_BOMBING" # 0x2aba820
+ IMG_E0C44E01:0 "FUEL_USE" # 0x2aba830
+ IMG_CA87B540:0 "SURFACE_DETECTION" # 0x2aba840
+ IMG_FA9D1D59:0 "SUB_DETECTION" # 0x2aba858
+ IMG_158ADDB7:0 "NIGHT_PENALTY" # 0x2aba868
+ IMG_FD3F300C:0 "MINELAYING" # 0x2aba878
+ IMG_C2E6293E:0 "MINESWEEPING" # 0x2aba888
+ IMG_EBBECBCC:0 "LIGHT_ATTACK" # 0x2aba898
+ IMG_0F40F715:0 "HEAVY_ATTACK" # 0x2aba8a8
+ IMG_142CB7EF:0 "LIGHT_PIERCING" # 0x2aba8b8
+ IMG_8A70F6A6:0 "HEAVY_PIERCING" # 0x2aba8c8
+ IMG_215A31AD:0 "TORPEDO_ATTACK" # 0x2aba8d8
+ IMG_7270A14F:0 "DEPTH_CHARGE" # 0x2aba8e8
+ IMG_DEE6F4F2:0 "ANTI_AIR" # 0x2aba8f8
+ IMG_70EB52E5:0 "HP" # 0x2aba904
+ IMG_9DC65961:0 "SURFACE_VISIBILITY" # 0x2aba908
+ IMG_2EC93DEE:0 "SUB_VISIBILITY" # 0x2aba920
+ IMG_2A553C1A:0 "SOFT_ATTACK" # 0x2aba930
+ IMG_460A10C1:0 "HARD_ATTACK" # 0x2aba940
+ IMG_75DE6961:0 "BREAKTHROUGH" # 0x2aba950
+ IMG_F0F15D8E:0 "PIERCING" # 0x2aba960
+ IMG_6DAB47FE:0 "SUPPLY_CONSUMPTION" # 0x2aba970
+ IMG_3C19E721:0 "FUEL_CONSUMPTION" # 0x2aba988
+ IMG_4B02755A:0 "Setup a faction facility" # 0x2aba9a8
+ IMG_4FFABB78:0 "facility" # 0x2aba9b8
+ IMG_8B8BA06B:0 "Rule:" # 0x2aba9c4
+ IMG_AB69C4FF:0 "Create a faction theater" # 0x2aba9d0
+ IMG_E28ED064:0 " theater" # 0x2aba9e0
+ IMG_0C4327D7:0 "Upgrade:" # 0x2aba9f0
+ IMG_283421CE:0 "New Facility" # 0x2abaa00
+ IMG_07F494DD:0 "lity" # 0x2abaa08
+ IMG_B836F229:0 "Doctrine Sharing: " # 0x2abaa10
+ IMG_DDABEB83:0 "Faction Initiative Ai" # 0x2abaa28
+ IMG_CF4840B6:0 "Sorted weighted list that the AI can choose from" # 0x2abaa40
+ IMG_6AEC2C34:0 "Theaters - " # 0x2abaa78
+ IMG_19F8457F:0 "The faction hasn't created any theaters :(" # 0x2abaa88
+ IMG_2D039980:0 "NO TEMPLATE" # 0x2abaab8
+ IMG_076EF84E:0 "%s - %s" # 0x2abaac8
+ IMG_F0CB0EA7:0 "AI Weights - " # 0x2abaad0
+ IMG_D5C09945:0 "ts - " # 0x2abaad8
+ IMG_7350A7F7:0 "The AI doesn't want to create any theaters :(" # 0x2abaae0
+ IMG_BFFA8E60:0 "AI Templates" # 0x2abab10
+ IMG_D47A69BA:0 "%s - %d regions" # 0x2abab20
+ IMG_EC972126:0 "Assignment Priority - %d countries" # 0x2abab30
+ IMG_AB1959FF:0 "Cannot assign anyone :(" # 0x2abab58
+ IMG_F7232ECF:0 "PREFERRED - " # 0x2abab70
+ IMG_0455A8D0:0 "SUBJECT - " # 0x2abab80
+ IMG_EE8E4303:0 "MAJOR - " # 0x2abab90
+ IMG_A39AE42B:0 "DIST: " # 0x2abab9c
+ IMG_5862876A:0 "Regions - %d selectable" # 0x2ababa8
+ IMG_541EE8DD:0 "%d - %s" # 0x2ababc0
+ IMG_97F2FD38:0 "Not in a faction :(" # 0x2ababc8
+ IMG_E8581C7F:0 "Faction Theaters" # 0x2ababe0
+ IMG_584A1D74:0 "Music" # 0x2ababf4
+ IMG_762CC141:0 "Current playlist is empty" # 0x2abac00
+ IMG_364EB050:0 "Music weights for current playlist (%s songs)" # 0x2abac20
+ IMG_00CADBA2:0 "music_weights" # 0x2abac50
+ IMG_261709E2:0 "Sort by weight" # 0x2abac60
+ IMG_4062C6CA:0 "%s %s (%s %%) - %s (%s)" # 0x2abac70
+ IMG_3467BCBC:0 "游戏信息调试界面" # 0x2abac88 Game Info debug UI
+ IMG_A9158E79:0 "General game info" # 0x2abaca0
+ IMG_2C09798D:0 " Base=" # 0x2abacb4
+ IMG_F63DA056:0 " Path= NOT IMPLEMENTED" # 0x2abacc0
+ IMG_B049DFCD:0 "ai_will_do = " # 0x2abacd8
+ IMG_1553242E:0 "Traits (pre-computed)" # 0x2abace8
+ IMG_A3D6DB97:0 "Military Industrial Organisation Info" # 0x2abad00
+ IMG_9E21DA1C:0 "Organisations" # 0x2abad28
+ IMG_62629617:0 "Policies" # 0x2abad38
+ IMG_694F9382:0 "Base value (precomputed): " # 0x2abad48
+ IMG_C27F089C:0 "omputed): " # 0x2abad58
+ IMG_29CC477C:0 "Cic: " # 0x2abad64
+ IMG_4F3C3F1E:0 ", For: " # 0x2abad70
+ IMG_381A67A7:0 ", Targets: " # 0x2abad78
+ IMG_436BB138:0 ", Condition: " # 0x2abad88
+ IMG_0145246F:0 "ion: " # 0x2abad90
+ IMG_FB4D6D67:0 "Country market" # 0x2abad98
+ IMG_A3276452:0 "Add 500 CIC" # 0x2abada8
+ IMG_AA45374F:0 "Current amount of CIC in bank: %s" # 0x2abadb8
+ IMG_7ABBAECE:0 "No data" # 0x2abade0
+ IMG_8A1D9B23:0 "(%s) %s [prio=%s]" # 0x2abade8
+ IMG_B7D5787A:0 "Amount wanted of archetype" # 0x2abae00
+ IMG_3DEB6AAA:0 " archetype" # 0x2abae10
+ IMG_7493F447:0 "Available on market" # 0x2abae20
+ IMG_6D15D04B:0 "ket" # 0x2abae30
+ IMG_AA27B5BF:0 "Total prio score" # 0x2abae38
+ IMG_9712A368:0 "Equipment variant score" # 0x2abae50
+ IMG_9963C821:0 "t score" # 0x2abae60
+ IMG_9A1DED33:0 "ore" # 0x2abae64
+ IMG_62360FA0:0 "CIC value needed" # 0x2abae68
+ IMG_DEC802D7:0 "Subsidy value" # 0x2abae80
+ IMG_425ED3CA:0 "value" # 0x2abae88
+ IMG_77C1E557:0 "Cost/unit" # 0x2abae90
+ IMG_5B765584:0 "AI strategy weight" # 0x2abaea0
+ IMG_E0DB1FAD:0 "Diplo opinion" # 0x2abaeb8
+ IMG_B52D89E0:0 "inion" # 0x2abaec0
+ IMG_7A3CC131:0 "%s (%s needed)" # 0x2abaec8
+ IMG_87E92F35:0 "Estimated production cost to fix" # 0x2abaed8
+ IMG_48FCD3CE:0 "tion cost to fix" # 0x2abaee8
+ IMG_2D6F1D5D:0 "AI info" # 0x2abaf00
+ IMG_906AEFF1:0 "Civs to use for purchases:  %s / %s / %s" # 0x2abaf08
+ IMG_110A85C3:0 "Convoys to use for purchases:  %s / %s / %s" # 0x2abaf38
+ IMG_E3FC7E2F:0 "Available equipment (%s)" # 0x2abaf68
+ IMG_C19A7C00:0 "Available equipment" # 0x2abaf88
+ IMG_8EAB79C5:0 "Equipment needs (%s archetypes)" # 0x2abafa0
+ IMG_ED70D70A:0 "Equipment needs" # 0x2abafc0
+ IMG_463FCE4F:0 "Market Stockpile" # 0x2abafd0
+ IMG_991283BA:0 "Pending Requests" # 0x2abafe8
+ IMG_340586F3:0 "Requests" # 0x2abb000
+ IMG_6C482FFA:0 ", To: " # 0x2abb00c
+ IMG_61430B6C:0 ", Civs: " # 0x2abb018
+ IMG_93B6CBE9:0 ", Equipment: " # 0x2abb028
+ IMG_E8B2CA2C:0 "Market Subsidies" # 0x2abb048
+ IMG_ACDCFD42:0 "Subsidies" # 0x2abb060
+ IMG_19A83924:0 "International Market debug UI" # 0x2abb070
+ IMG_3A7360CD:0 "International Market of %s (%s)" # 0x2abb090
+ IMG_DD21D377:0 "Faction Member Status" # 0x2abb0b8
+ IMG_57671915:0 "Faction: %s" # 0x2abb0d0
+ IMG_0060FB3E:0 "Members:" # 0x2abb0e0
+ IMG_30E20788:0 "(Ratio:" # 0x2abb0f0
+ IMG_8A35DC95:0 "PP:" # 0x2abb0f8
+ IMG_40CB5134:0 " Inf:" # 0x2abb0fc
+ IMG_017E2CBB:0 "\tInfluence:" # 0x2abb108
+ IMG_D8188478:0 "\t\tContribution Influence: %s" # 0x2abb118
+ IMG_0D923CEA:0 "\t\tWarScore Influence: %s" # 0x2abb138
+ IMG_3F6C65DD:0 "\t\tStored Influence: %s" # 0x2abb158
+ IMG_34EBBFC5:0 "\t\tIndustrial Capacity Influence: %s" # 0x2abb170
+ IMG_E004D758:0 "\tPower Projection:" # 0x2abb198
+ IMG_20CF3BBA:0 "\t\tIndustrial PP: %s" # 0x2abb1b0
+ IMG_305E1C00:0 "\t\tArmy PP: %s" # 0x2abb1c8
+ IMG_FC02E499:0 "\t\tNaval PP: %s" # 0x2abb1d8
+ IMG_FB1604BD:0 "\t\tAir PP: %s" # 0x2abb1e8
+ IMG_7246A93D:0 "\tFaction's Total Influence: %s" # 0x2abb1f8
+ IMG_E14AC598:0 "\tFaction's Total PP %s" # 0x2abb218
+ IMG_2DF295D8:0 "Hold" # 0x2abb230
+ IMG_AC98E33B:0 "Patrol" # 0x2abb238
+ IMG_6144DD7C:0 "Strike Force" # 0x2abb240
+ IMG_9C5F14E3:0 "Convoy Raiding" # 0x2abb250
+ IMG_E5C05751:0 "Convoy Escort" # 0x2abb260
+ IMG_20D21016:0 "Mines Planting" # 0x2abb270
+ IMG_9692EF5D:0 "Mines Sweeping" # 0x2abb280
+ IMG_D26C555B:0 "Reserve Fleet" # 0x2abb290
+ IMG_C37D28C1:0 "Naval Invasion Support" # 0x2abb2a0
+ IMG_D5C13997:0 "Naval AI" # 0x2abb348
+ IMG_36AFABA2:0 "Small Navy: %s" # 0x2abb358
+ IMG_01523C86:0 "Fuel - Need: %f, Desire %f, Used %f, Available %f" # 0x2abb368
+ IMG_8EC4824D:0 "Tabs" # 0x2abb39c
+ IMG_8C77CDC6:0 "Goal-based AI" # 0x2abb3a8
+ IMG_FC1DC47F:0 "Goals" # 0x2abb3b8
+ IMG_A33B89A8:0 " ID: " # 0x2abb3c0
+ IMG_17A007D4:0 "Min priority: %f" # 0x2abb3c8
+ IMG_5889567E:0 "Max priority: %f" # 0x2abb3e0
+ IMG_E8405E31:0 "Objectives" # 0x2abb3f8
+ IMG_4F346D83:0 " [UNDERSTAFFED " # 0x2abb408
+ IMG_0CA74469:0 " regions - Fleet: " # 0x2abb418
+ IMG_1CBF9CC9:0 ") - " # 0x2abb42c
+ IMG_5E24041B:0 "Need (assigned / min / preferred):" # 0x2abb438
+ IMG_2C5DF396:0 "%s: %d / %d / %d" # 0x2abb460
+ IMG_C7898B85:0 "Applicable templates: %s" # 0x2abb478
+ IMG_6ABA9874:0 "Assigned taskforces (%d):" # 0x2abb498
+ IMG_9D2B3ADC:0 "%s [%s -> %s]" # 0x2abb4b8
+ IMG_558CDCB0:0 "Regions:" # 0x2abb4c8
+ IMG_663ACCFB:0 "%s (%d)" # 0x2abb4d8
+ IMG_C1FD8F9E:0 "Go To##" # 0x2abb4e0
+ IMG_0BD90304:0 "Taskforces" # 0x2abb4e8
+ IMG_EB5A6447:0 "Tracked: %d  Missing: %d  Reserve ships: %d" # 0x2abb4f8
+ IMG_39EACD47:0 " [INCOMPLETE]" # 0x2abb528
+ IMG_6504F60E:0 "Required:" # 0x2abb538
+ IMG_0267D9D6:0 "  %s: %d/%d" # 0x2abb548
+ IMG_B3812719:0 "Optional:" # 0x2abb558
+ IMG_D5BD630C:0 " missing)" # 0x2abb568
+ IMG_D6CE427B:0 " tracked, " # 0x2abb578
+ IMG_FE9A7A84:0 "Ships" # 0x2abb584
+ IMG_24D66930:0 "Str" # 0x2abb58c
+ IMG_891B23C5:0 "AI Type" # 0x2abb590
+ IMG_42DA0BD8:0 "Objective" # 0x2abb598
+ IMG_AF8FB5E6:0 "%.0f%%" # 0x2abb5a4
+ IMG_57D1F6EB:0 "Reserve" # 0x2abb5b0
+ IMG_F873EACF:0 "Refitting" # 0x2abb5b8
+ IMG_1DFC4E94:0 "Moving to Refit" # 0x2abb5c8
+ IMG_50F9F9C4:0 "Repairing" # 0x2abb5d8
+ IMG_3492C206:0 "In Combat" # 0x2abb5e8
+ IMG_45AA17B3:0 "Idle" # 0x2abb5f4
+ IMG_9612367E:0 "Contested" # 0x2abb600
+ IMG_1D9E429E:0 "Friendly" # 0x2abb610
+ IMG_3BE6834B:0 "Enemy" # 0x2abb61c
+ IMG_E84CA0A0:0 "  %s (%d) - %s" # 0x2abb628
+ IMG_D7873148:0 "Reserves" # 0x2abb638
+ IMG_BCB58A31:0 "Reserve ratio: %.0f%%" # 0x2abb648
+ IMG_357479B8:0 "ReserveCols" # 0x2abb660
+ IMG_A73F6085:0 "Ship Type" # 0x2abb670
+ IMG_9FC8A686:0 "In Reserve" # 0x2abb680
+ IMG_72402638:0 "Available" # 0x2abb690
+ IMG_5F84112B:0 "%s " # 0x2abb6f8
+ IMG_FA33383B:0 "Winner status -" # 0x2abb700
+ IMG_163EC3B2:0 "Player can play : %s" # 0x2abb710
+ IMG_732773AF:0 "Still playing   : " # 0x2abb728
+ IMG_EF2A5244:0 "Ended turn      : " # 0x2abb740
+ IMG_1932A553:0 "Done            : " # 0x2abb758
+ IMG_2ED18560:0 " (for " # 0x2abb76c
+ IMG_0BBAA31A:0 " desires" # 0x2abb778
+ IMG_EB2DAE6A:0 " bid" # 0x2abb784
+ IMG_0EF22D97:0 "%s (%i actions)" # 0x2abb790
+ IMG_15B23CEC:0 " points" # 0x2abb7a0
+ IMG_8690E0BB:0 " (player)" # 0x2abb7a8
+ IMG_E06ECBAB:0 "PeaceConference" # 0x2abb7b8
+ IMG_BFA80AC9:0 "No ongoing peace conference..." # 0x2abb7c8
+ IMG_847B92DD:0 "Peace conference - current player = " # 0x2abb7e8
+ IMG_89718C55:0 "AI stuff" # 0x2abb810
+ IMG_E6076CF3:0 "PID Controller Editor" # 0x2abb828
+ IMG_ACBEE4EA:0 "P##Proportional" # 0x2abb840
+ IMG_A69667A2:0 "I##Integral" # 0x2abb850
+ IMG_3C841274:0 "D##Derivative" # 0x2abb860
+ IMG_28A6F0C2:0 "Plot" # 0x2abb870
+ IMG_E32E198D:0 "Failed to converge after %i steps" # 0x2abb878
+ IMG_738CD9C3:0 "Converged after %i steps" # 0x2abb8a0
+ IMG_9F1E1199:0 "Highest value: %s at index %i" # 0x2abb8c0
+ IMG_BED17FF5:0 "First crossing target at %i" # 0x2abb8e0
+ IMG_BD0A1608:0 "Never crossing target" # 0x2abb900
+ IMG_EA16B615:0 "-/|\\" # 0x2abb918
+ IMG_AAA571EE:0 "Running: %c" # 0x2abb920
+ IMG_B0550E8B:0 "Time (ms)" # 0x2abbc10
+ IMG_3BDBD325:0 "Hourly Ticks Breakdown" # 0x2abbc20
+ IMG_E5EF35A7:0 "Breakdown of selected tick" # 0x2abbc38
+ IMG_868DE750:0 "Breakdown of selected slice (averaged)" # 0x2abbc58
+ IMG_FA5852FF:0 "%s: %dus vs %dus (%.2f%% faster)" # 0x2abbc80
+ IMG_44A2C93A:0 "%s: %dus vs %dus (%.2f%% slower)" # 0x2abbca8
+ IMG_370D9787:0 "%s: %dus vs %dus (~equivalent)" # 0x2abbcd0
+ IMG_CE7E236F:0 "Ticks compared: %d/%d" # 0x2abbcf0
+ IMG_3AEC9E8A:0 "Hourly tick average" # 0x2abbd08
+ IMG_FC2FB4B5:0 "Hourly tick median" # 0x2abbd20
+ IMG_0C754161:0 "Hourly tick 90 percentile" # 0x2abbd38
+ IMG_0738BBEE:0 "%s: %d ms" # 0x2abbd58
+ IMG_9384F3D7:0 "Timing data is being collected" # 0x2abbd68
+ IMG_474D59D7:0 "Timing data collection is disabled" # 0x2abbd88
+ IMG_25B00A8D:0 "Disable Collection" # 0x2abbdb0
+ IMG_9DA80D5A:0 "Enable Collection" # 0x2abbdc8
+ IMG_9FC113E6:0 "Clear Data" # 0x2abbde0
+ IMG_2C1D9F15:0 "Ticks" # 0x2abbdec
+ IMG_9BF48FFD:0 "Save profile" # 0x2abbdf8
+ IMG_E6CDA846:0 "Need more data" # 0x2abbe08
+ IMG_D971EC35:0 "Save reference" # 0x2abbe18
+ IMG_36570515:0 "Frame smoothing is enabled, this will impact profiler accuracy" # 0x2abbe28
+ IMG_FE508D03:0 "Disable" # 0x2abbe68
+ IMG_AAAFE4BB:0 "CPU: %s" # 0x2abbe70
+ IMG_B5C9833A:0 "HW Threads: %d" # 0x2abbe78
+ IMG_D14BC53D:0 "Multithreaded rendering: %s" # 0x2abbe88
+ IMG_ADC8C33A:0 "Reference" # 0x2abbea8
+ IMG_41579723:0 "Start Date: %s" # 0x2abbeb8
+ IMG_18B32AED:0 "Duration: %d hourly ticks" # 0x2abbec8
+ IMG_3CFBFEC1:0 "Delta" # 0x2abbee4
+ IMG_A7315298:0 "Capture/Reference start date mismatch: %s vs %s" # 0x2abbef0
+ IMG_268400F3:0 "Rendering" # 0x2abbf20
+ IMG_AB3D9353:0 "Frame time" # 0x2abbf30
+ IMG_BAC1DFBE:0 "Frame time exclusing present" # 0x2abbf40
+ IMG_3588F78B:0 "Frames per second: %d" # 0x2abbf60
+ IMG_A46E2A7E:0 "Video memory: %dMB/%dMB" # 0x2abbf78
+ IMG_8AC0FF5C:0 "Video memory: -MB/-MB" # 0x2abbf90
+ IMG_707859D2:0 "No timing data yet, let the game run a few ticks..." # 0x2abbfa8
+ IMG_7AF657D2:0 "Last tick" # 0x2abbfe0
+ IMG_2900CE00:0 "Hourly" # 0x2abbfec
+ IMG_BC3889BE:0 "Daily" # 0x2abbff4
+ IMG_417CC4CE:0 "Weekly" # 0x2abbffc
+ IMG_1640A356:0 "Monthly" # 0x2abc008
+ IMG_A525A04D:0 "Ticks per second: %d" # 0x2abc010
+ IMG_3DC8FE9F:0 "Last %d ticks average" # 0x2abc028
+ IMG_4F390F44:0 "Last ticks average" # 0x2abc040
+ IMG_489704A8:0 "Tick Index" # 0x2abc058
+ IMG_921709F3:0 "Tick Count" # 0x2abc068
+ IMG_930D1F89:0 "(null)" # 0x2abc074
+ IMG_E81CCF0C:0 "%5llims %5ix %s_%s" # 0x2abc080
+ IMG_AFBAF9A7:0 "%5llims %5ix %s" # 0x2abc098
+ IMG_C00F518C:0 "No child" # 0x2abc0a8
+ IMG_3F191D97:0 "Profiling in progress..." # 0x2abc0b8
+ IMG_4B7F7705:0 "Stop" # 0x2abc0d4
+ IMG_06DF3DF0:0 "Profiling stopped" # 0x2abc0e0
+ IMG_63CFF69C:0 "Profiling data saved as %s" # 0x2abc0f8
+ IMG_0AE8097F:0 "Start" # 0x2abc114
+ IMG_D78542B4:0 "Profiler" # 0x2abc120
+ IMG_2278346B:0 "##tabs" # 0x2abc12c
+ IMG_812EADAC:0 "Timings" # 0x2abc138
+ IMG_6651E9CA:0 "Script" # 0x2abc140
+ IMG_D2E2E6BD:0 "Raid AI" # 0x2abc178
+ IMG_4128ED39:0 "Available raid types:" # 0x2abc180
+ IMG_473A9BDE:0 " targets)" # 0x2abc198
+ IMG_24E49258:0 "    Has any potential raid units: %s" # 0x2abc1a8
+ IMG_9DEB7862:0 "    Has any potential starting points: %s" # 0x2abc1d0
+ IMG_57C78FDD:0 "    (%s) %s - Score: %s" # 0x2abc200
+ IMG_E6123BAC:0 "From army intel over country: %s" # 0x2abc218
+ IMG_F11B6C57:0 "From navy intel over country: %s" # 0x2abc240
+ IMG_BAC66FA0:0 "From air force intel over country: %s" # 0x2abc268
+ IMG_7E637DA0:0 "From civilian intel over country: %s" # 0x2abc290
+ IMG_EB8A590F:0 "Raid Targets" # 0x2abc2b8
+ IMG_653F9EBD:0 "Existing targets: %d / %d" # 0x2abc2c8
+ IMG_45C1BFB8:0 "Detectable targets (" # 0x2abc2e8
+ IMG_3EB8A3E3:0 "DETECTED" # 0x2abc300
+ IMG_EEC58410:0 "NOT DETECTED" # 0x2abc310
+ IMG_080BF4E5:0 " (Intel: " # 0x2abc320
+ IMG_2DD9A99A:0 "From network strength: %s" # 0x2abc330
+ IMG_413591FA:0 "From controlled neighbour states: %s" # 0x2abc350
+ IMG_7405F5CA:0 "From air superiority: %s" # 0x2abc378
+ IMG_E0510FC8:0 "From decryption: %s" # 0x2abc398
+ IMG_C5AC81A7:0 "From enemy counter intel: %s" # 0x2abc3b0
+ IMG_E1373B3C:0 "Node #" # 0x2abc3d0
+ IMG_6B7CE256:0 " (L)" # 0x2abc3d8
+ IMG_EF70E62F:0 " (A)" # 0x2abc3e0
+ IMG_6F786B74:0 " (B)" # 0x2abc3e8
+ IMG_C781F058:0 " (N)" # 0x2abc3f0
+ IMG_EB4181AE:0 " (T)" # 0x2abc3f8
+ IMG_C76E68A0:0 " (F)" # 0x2abc400
+ IMG_EF846DE7:0 " (I)" # 0x2abc408
+ IMG_B7009AD0:0 "Go To" # 0x2abc410
+ IMG_1DE09156:0 "Province: %d" # 0x2abc418
+ IMG_1A89A4F8:0 "Total: %f" # 0x2abc428
+ IMG_1ADB74FA:0 "Supplied: %f" # 0x2abc438
+ IMG_A4B5FD2D:0 "Convoys: %d/%d" # 0x2abc448
+ IMG_84D1546A:0 "deleted" # 0x2abc458
+ IMG_B701EAE2:0 "ted" # 0x2abc45c
+ IMG_B45AEF8C:0 "Pan" # 0x2abc460
+ IMG_44F4BCDA:0 "  %s: asked %f received %f (%d)" # 0x2abc468
+ IMG_E2DDD406:0 "Trucks: %d/%d" # 0x2abc488
+ IMG_8212791E:0 "Trucks Buffer: %d/%d" # 0x2abc498
+ IMG_27291B4B:0 "reserve" # 0x2abc708
+ IMG_51D447F4:0 "rve" # 0x2abc70c
+ IMG_E4568680:0 "program_window" # 0x2abc758
+ IMG_A172B7DD:0 "window" # 0x2abc760
+ IMG_5A3424CB:0 "ow" # 0x2abc764
+ IMG_9625D6AE:0 "The number of sources in the matrix does not match the number of sources in the array" # 0x2abc7a0
+ IMG_FF40A686:0 "One-pixel province color found at " # 0x2abc900
+ IMG_DF40C590:0 ":1048" # 0x2abc924
+ IMG_8A6D511C:0 ":162" # 0x2abc9b0
+ IMG_2B9D6D75:0 "pRiverVertices && \"Not sure why we are passing 'handles' as pointers. But if this wanted to CTD \" \"it would have done that at the end of the function.\"" # 0x2abc9c0
+ IMG_30A87D23:0 "pRiver->GetWidth() == WIDTH && pRiver->GetHeight() == HEIGHT" # 0x2abca58
+ IMG_4DA0EBD3:0 "Too small river found at " # 0x2abca98
+ IMG_8F9BC670:0 "found at " # 0x2abcaa8
+ IMG_5012C819:0 ":583" # 0x2abcab4
+ IMG_C234E601:0 "Circular river found at " # 0x2abcac0
+ IMG_77A60184:0 "ound at " # 0x2abcad0
+ IMG_16818BC4:0 "raid_filter" # 0x2abcbd0
+ IMG_C74E17CC:0 "raid_filter_tooltip_explanation" # 0x2abcc08
+ IMG_FE45AFD5:0 "raid_filter_tooltip_explanation_extra" # 0x2abcc28
+ IMG_7EC0B6F4:0 "raid_filter_expand_prompt" # 0x2abcc50
+ IMG_42CD0D15:0 "raid_filter_collapse_prompt" # 0x2abcc70
+ IMG_845776DA:0 "ui_raid_mapmode" # 0x2abcc90
+ IMG_FA3D574E:0 "mapmode" # 0x2abcc98
+ IMG_AE409EF1:0 "ode" # 0x2abcc9c

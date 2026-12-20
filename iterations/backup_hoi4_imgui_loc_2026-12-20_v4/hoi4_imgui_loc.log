@@ -1,0 +1,59 @@
+hoi4_imgui_loc start: base=0x7ff628250000 size=0x38b5000
+game loc: vanilla files=216 keys=131823 dir=C:\SteamLibrary\steamapps\common\Hearts of Iron IV\localisation\simp_chinese\
+mod loc: scanning user mod dir E:\AAN\Paradox Interactive\Hearts of Iron IV\mod
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\2803543445\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\3206924412\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\3256309915\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\3357629845\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\3438114435\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\3448783089\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\3457143014\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\3483005083\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\3619247274\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\3650542747\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\3767787797\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\3800147907\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\3818461473\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\3856223081\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\CN52\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\donyaxiaogai\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\HERGUI\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\Language standardization\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\source\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\SOV GUI\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\tagname\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\Toolpack without the Errors\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\Zoidpve\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\Zoidpve AZM\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\Zoidpve FRA\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\Zoidpve LRIDYX\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\Zoidpve music\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\Zoidpve NUG\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\Zoidpve SOV\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\Zoidpven DLCX\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\zoidpvenp\localisation\simp_chinese\
+mod loc dir: E:\AAN\Paradox Interactive\Hearts of Iron IV\mod\神秘势力决议\localisation\simp_chinese\
+game loc: total files=544 mod_files=328 mod_dirs=32 keys=161010
+ai theaters: aliases=28
+files: loc_entries=910 auto_keys=161043 dyn_keys=160 theater_aliases=28 game_loc_files=216 mod_loc_files=328 mod_loc_dirs=32 font=C:\Windows\Fonts\msyh.ttc size=19704352 font_size=18.0 font_index=0 full_cjk=1
+hook TEXTV      rva=0x2261fc0 -> OK
+hook TEXT_RAW   rva=0x2261fb0 -> OK
+hook TEXT_EX    rva=0x2261b70 -> OK
+hook INPUTTEXT  rva=0x2259f00 -> OK
+hook RADIOBUTTON rva=0x225d990 -> OK
+hook TABITEM    rva=0x2256780 -> OK
+hook TEXT_C1    rva=0x22620c0 -> OK
+hook TEXT_C2    rva=0x2262150 -> OK
+hook TEXT_LBL   rva=0x22620f0 -> OK
+hook BUTTON     rva=0x2256b60 -> OK
+hook CHECKBOX   rva=0x2257380 -> OK
+hook SELECTABLE rva=0x225e870 -> OK
+hook COLLAPSE   rva=0x2257ba0 -> OK
+hook TREENODE   rva=0x2262180 -> OK
+hook BEGIN      rva=0x223b300 -> OK
+hook FONTDEF    rva=0x22655d0 -> OK
+init done
+AddFontDefault(pre) atlas=00000271F8A96180, add_custom_font -> 00000271F8A91600 (fonts 0->1, first=00000271F8A91600) OK
+AddFontDefault(done) atlas=00000271F8A96180 fonts=2 first=00000271F8A91600
+AddFontDefault(pre) atlas=00000271F8A94D00, add_custom_font -> 00000271F8A94C00 (fonts 0->1, first=00000271F8A94C00) OK
+AddFontDefault(done) atlas=00000271F8A94D00 fonts=2 first=00000271F8A94C00

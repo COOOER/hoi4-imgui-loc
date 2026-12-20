@@ -47,6 +47,7 @@ hoi4-imgui-loc/
 ├─ tools/
 │  ├─ gen_hooks.py              从 hoi4.exe 生成 hooks_gen.h（capstone）
 │  └─ gen_yml.py                从硬编码字符串清单生成 yml 模板
+├─ iterations/                  历史版本与迭代备份（v1.0 旧版快照、2026-12-20 v2/v3/v4 备份，仅供回滚查阅）
 └─ release/
    ├─ version.dll               第三方 DLL 代理加载器（来自钢4性能插件模组，见声明）
    └─ plugins/
@@ -56,6 +57,14 @@ hoi4-imgui-loc/
          ├─ hoi4_imgui_loc.yml          IMG_ 哈希中文本地化词典（910 条）
          └─ hoi4_imgui_dynamic.yml      AI 战略/定位/顾问/修饰符/装备型号等显式键值表（160 条）
 ```
+
+## 历史版本与迭代备份
+
+仓库的 `iterations/` 目录保存旧版快照和本地备份，仅用于以后改错时查阅/回滚，不参与构建：
+
+- `iterations/legacy_v1.0_2026-12-16/`：v1.0 旧版 Release 快照；GitHub 上的 v1.0 Release 也保持原样保留。
+- `iterations/backup_hoi4_imgui_loc_2026-12-20_v2/`、`v3/`、`v4/`：2026-12-20 本地插件备份原样收录。
+- 当前发布版仍位于 `release/`；各版本差异、文件清单和回滚方法见 [iterations/README.md](iterations/README.md)。
 
 ## 安装
 

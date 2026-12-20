@@ -47,6 +47,7 @@ hoi4-imgui-loc/
 ├─ tools/
 │  ├─ gen_hooks.py             hoi4.exe から hooks_gen.h を生成（capstone）
 │  └─ gen_yml.py               ハードコード文字列リストから yml テンプレートを生成
+├─ iterations/                  過去バージョンとイテレーションバックアップ（v1.0 旧版スナップショット、2026-12-20 v2/v3/v4 バックアップ、参照・ロールバック用）
 └─ release/
    ├─ version.dll               サードパーティ DLL プロキシローダー（鋼4性能プラグイン MOD 由来、声明参照）
    └─ plugins/
@@ -56,6 +57,14 @@ hoi4-imgui-loc/
          ├─ hoi4_imgui_loc.yml          IMG_ ハッシュ辞書（910 条）
          └─ hoi4_imgui_dynamic.yml      明示キー表（160 条）
 ```
+
+## 過去バージョンとイテレーションバックアップ
+
+`iterations/` ディレクトリには旧版スナップショットとローカルバックアップを保存しています（参照・ロールバック専用で、ビルドには含まれません）：
+
+- `iterations/legacy_v1.0_2026-12-16/`：旧 v1.0 Release の展開スナップショット。GitHub 上の旧 v1.0 Release もそのまま残しています。
+- `iterations/backup_hoi4_imgui_loc_2026-12-20_v2/`、`v3/`、`v4/`：2026-12-20 のローカルバックアップを原状のまま収録。
+- 現行版は `release/` にあります。詳細・ハッシュ・ロールバック手順は [iterations/README.md](iterations/README.md)（中国語）を参照してください。
 
 ## インストール
 

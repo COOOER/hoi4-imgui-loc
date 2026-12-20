@@ -47,6 +47,7 @@ hoi4-imgui-loc/
 ├─ tools/
 │  ├─ gen_hooks.py              hoi4.exe에서 hooks_gen.h 생성(capstone)
 │  └─ gen_yml.py                하드코딩 문자열 목록에서 yml 템플릿 생성
+├─ iterations/                  이전 버전 및 반복 백업(v1.0 구버전 스냅샷, 2026-12-20 v2/v3/v4 백업, 참고/롤백 전용)
 └─ release/
    ├─ version.dll               서드파티 DLL 프록시 로더(钢4性能插件 모드 유래, 고지 참고)
    └─ plugins/
@@ -56,6 +57,14 @@ hoi4-imgui-loc/
          ├─ hoi4_imgui_loc.yml          IMG_ 해시 사전(910개)
          └─ hoi4_imgui_dynamic.yml      명시적 키 테이블(160개)
 ```
+
+## 이전 버전 및 반복 백업
+
+`iterations/` 디렉터리는 구버전 스냅샷과 로컬 백업을 보관하며, 참고 및 롤백 전용으로 빌드에는 포함되지 않습니다:
+
+- `iterations/legacy_v1.0_2026-12-16/`: 구 v1.0 Release의 압축 해제 스냅샷이며, GitHub의 구 v1.0 Release도 그대로 유지됩니다.
+- `iterations/backup_hoi4_imgui_loc_2026-12-20_v2/`, `v3/`, `v4/`: 2026-12-20 로컬 백업을 원본 그대로 수록.
+- 현재 버전은 `release/`에 있으며, 상세 내용·해시·롤백 방법은 [iterations/README.md](iterations/README.md)(중국어)를 참고하세요.
 
 ## 설치
 

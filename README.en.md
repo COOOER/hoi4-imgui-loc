@@ -47,6 +47,7 @@ hoi4-imgui-loc/
 ├─ tools/
 │  ├─ gen_hooks.py             Generates hooks_gen.h from hoi4.exe (capstone)
 │  └─ gen_yml.py               Generates a yml template from a hardcoded-string list
+├─ iterations/                  Historical versions and iteration backups (legacy v1.0 snapshot and 2026-12-20 v2/v3/v4 backups for rollback/reference only)
 └─ release/
    ├─ version.dll               Third-party DLL proxy loader (from the HOI4 Performance Plugin mod; see notice)
    └─ plugins/
@@ -56,6 +57,14 @@ hoi4-imgui-loc/
          ├─ hoi4_imgui_loc.yml          IMG_ hash dictionary (910 entries)
          └─ hoi4_imgui_dynamic.yml      Explicit key table (160 entries)
 ```
+
+## Historical versions and iteration backups
+
+The `iterations/` directory keeps old snapshots and local backups for reference and rollback only; it is not part of the build:
+
+- `iterations/legacy_v1.0_2026-12-16/`: unpacked snapshot of the legacy v1.0 release; the original v1.0 GitHub Release remains untouched.
+- `iterations/backup_hoi4_imgui_loc_2026-12-20_v2/`, `v3/`, `v4/`: local plugin backups preserved as-is.
+- The current release stays in `release/`; see [iterations/README.md](iterations/README.md) for details, hashes and rollback steps (Chinese).
 
 ## Installation
 

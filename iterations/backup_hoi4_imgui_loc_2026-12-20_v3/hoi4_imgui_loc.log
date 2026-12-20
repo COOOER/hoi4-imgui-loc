@@ -1,0 +1,28 @@
+hoi4_imgui_loc start: base=0x7ff754130000 size=0x38a9000
+game loc: files=216 keys=131785 dir=C:\SteamLibrary\steamapps\common\Hearts of Iron IV\localisation\simp_chinese\
+ai theaters: aliases=28
+files: loc_entries=910 auto_keys=131818 dyn_keys=107 theater_aliases=28 game_loc_files=216 font=C:\Windows\Fonts\msyh.ttc size=19704352 font_size=18.0 font_index=0 full_cjk=1
+hook TEXTV      rva=0x225b7a0 -> OK
+hook TEXT_RAW   rva=0x225b790 -> OK
+hook TEXT_EX    rva=0x225b350 -> OK
+hook INPUTTEXT  rva=0x22536e0 -> OK
+hook RADIOBUTTON rva=0x2257170 -> OK
+hook TABITEM    rva=0x224ff60 -> OK
+hook TEXT_C1    rva=0x225b8a0 -> OK
+hook TEXT_C2    rva=0x225b930 -> OK
+hook TEXT_LBL   rva=0x225b8d0 -> OK
+hook BUTTON     rva=0x2250340 -> OK
+hook CHECKBOX   rva=0x2250b60 -> OK
+hook SELECTABLE rva=0x2258050 -> OK
+hook COLLAPSE   rva=0x2251380 -> OK
+hook BEGIN      rva=0x2234b30 -> OK
+hook FONTDEF    rva=0x225edb0 -> OK
+init done
+AddFontDefault(pre) atlas=000003540C45D600, add_custom_font -> 0000035416B3B280 (fonts 0->1, first=0000035416B3B280) OK
+AddFontDefault(done) atlas=000003540C45D600 fonts=2 first=0000035416B3B280
+AddFontDefault(pre) atlas=0000035416B3B200, add_custom_font -> 0000035416B3B180 (fonts 0->1, first=0000035416B3B180) OK
+AddFontDefault(done) atlas=0000035416B3B200 fonts=2 first=0000035416B3B180
+AddFontDefault(pre) atlas=00000354037FC680, add_custom_font -> 00000354037FA600 (fonts 0->1, first=00000354037FA600) OK
+AddFontDefault(done) atlas=00000354037FC680 fonts=2 first=00000354037FA600
+AddFontDefault(pre) atlas=00000354037FAC00, add_custom_font -> 00000354037FDB00 (fonts 0->1, first=00000354037FDB00) OK
+AddFontDefault(done) atlas=00000354037FAC00 fonts=2 first=00000354037FDB00
