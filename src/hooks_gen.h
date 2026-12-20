@@ -20,6 +20,22 @@ static const HookReloc hk_textv_reloc[] = { { 7, 19572645, 0x225b7abu } };
 static const uint8_t hk_text_raw_code[] = { 0x41, 0xB8, 0x01, 0x00, 0x00, 0x00 };
 static const HookReloc hk_text_raw_reloc[] = { {0,0,0} };
 
+/* TEXT_EX: RVA 0x225b350 ImGui::TextEx 最终文本入口 (TextV/TextUnformatted 共用) stolen=5 */
+static const uint8_t hk_text_ex_code[] = { 0x4C, 0x8B, 0xDC, 0x55, 0x53 };
+static const HookReloc hk_text_ex_reloc[] = { {0,0,0} };
+
+/* INPUTTEXT: RVA 0x22536e0 ImGui::InputText(label, buf, size, flags, cb, data) stolen=12 */
+static const uint8_t hk_inputtext_code[] = { 0x48, 0x83, 0xEC, 0x58, 0x48, 0x8B, 0x84, 0x24, 0x88, 0x00, 0x00, 0x00 };
+static const HookReloc hk_inputtext_reloc[] = { {0,0,0} };
+
+/* RADIOBUTTON: RVA 0x2257170 ImGui::RadioButton(label, active) stolen=5 */
+static const uint8_t hk_radiobutton_code[] = { 0x48, 0x8B, 0xC4, 0x55, 0x53 };
+static const HookReloc hk_radiobutton_reloc[] = { {0,0,0} };
+
+/* TABITEM: RVA 0x224ff60 ImGui::BeginTabItem(label, p_open, flags) stolen=5 */
+static const uint8_t hk_tabitem_code[] = { 0x48, 0x89, 0x5C, 0x24, 0x10 };
+static const HookReloc hk_tabitem_reloc[] = { {0,0,0} };
+
 /* TEXT_C1: RVA 0x225b8a0 (?, fmt, ...) -> 0x225c360 stolen=5 */
 static const uint8_t hk_text_c1_code[] = { 0x48, 0x89, 0x54, 0x24, 0x10 };
 static const HookReloc hk_text_c1_reloc[] = { {0,0,0} };
@@ -60,6 +76,10 @@ typedef struct { const char* name; HookDef def; } HookEntry;
 #define HOOK_LIST(X) \
     X(TEXTV, 0x225b7a0u, hk_textv_code, hk_textv_reloc) \
     X(TEXT_RAW, 0x225b790u, hk_text_raw_code, hk_text_raw_reloc) \
+    X(TEXT_EX, 0x225b350u, hk_text_ex_code, hk_text_ex_reloc) \
+    X(INPUTTEXT, 0x22536e0u, hk_inputtext_code, hk_inputtext_reloc) \
+    X(RADIOBUTTON, 0x2257170u, hk_radiobutton_code, hk_radiobutton_reloc) \
+    X(TABITEM, 0x224ff60u, hk_tabitem_code, hk_tabitem_reloc) \
     X(TEXT_C1, 0x225b8a0u, hk_text_c1_code, hk_text_c1_reloc) \
     X(TEXT_C2, 0x225b930u, hk_text_c2_code, hk_text_c2_reloc) \
     X(TEXT_LBL, 0x225b8d0u, hk_text_lbl_code, hk_text_lbl_reloc) \

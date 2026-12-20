@@ -18,6 +18,10 @@ def rva2off(r): return 0x400 + (r - 0x1000)
 TARGETS = [
     ('TEXTV',      0x225b7a0, 'ImGui::TextV(fmt, va_list)'),
     ('TEXT_RAW',   0x225b790, 'TextEx 薄包装 (text, text_end)'),
+    ('TEXT_EX',    0x225b350, 'ImGui::TextEx 最终文本入口 (TextV/TextUnformatted 共用)'),
+    ('INPUTTEXT',  0x22536e0, 'ImGui::InputText(label, buf, size, flags, cb, data)'),
+    ('RADIOBUTTON',0x2257170, 'ImGui::RadioButton(label, active)'),
+    ('TABITEM',    0x224ff60, 'ImGui::BeginTabItem(label, p_open, flags)'),
     ('TEXT_C1',    0x225b8a0, '(?, fmt, ...) -> 0x225c360'),
     ('TEXT_C2',    0x225b930, '(?, fmt, ...) -> 0x225c420'),
     ('TEXT_LBL',   0x225b8d0, '(label) -> 0x225b960'),

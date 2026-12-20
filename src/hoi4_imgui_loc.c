@@ -6,8 +6,10 @@
  * 原理：
  *   1) 由同目录的 version.dll 代理加载器自动从 <游戏目录>\plugins\*.dll 载入
  *      （version.dll 来源于钢4性能插件模组，仅借鉴其 DLL 代理加载特性，详见 THIRD_PARTY_NOTICES.md）
- *   2) 在 hoi4.exe 中 inline hook 各 ImGui 文本/控件入口，把英文硬编码字面量按 FNV1a-32 哈希
- *      查 hoi4_imgui_loc.yml，命中就把文本指针替换为本地化中文串后再交给原函数绘制
+ *   2) 在 hoi4.exe 中 inline hook 各 ImGui 文本/控件入口（TextV/TextEx/InputText/RadioButton/
+ *      BeginTabItem 等），把文本交给 loc_engine 翻译：先查 hoi4_imgui_loc.yml 哈希词典与
+ *      hoi4_imgui_dynamic.yml 显式键值表，再查游戏原版 simp_chinese 本地化，最后做国家 TAG/
+ *      AI 战略/调试拼接串等动态规则替换
  *   3) hook ImFontAtlas::AddFontDefault，在调用原函数之前先 AddFont 注入中文字体，使其成为
  *      Fonts[0]（ImGui 默认字体），再把 ProggyClean 追加为 Fonts[1]；游戏启动期间会创建多个
  *      ImFontAtlas，本插件对每个新 atlas 分别注入
@@ -24,6 +26,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "hooks_gen.h"
+#include "loc_engine.h"
 
 /* ===================== 基础全局 ===================== */
 static HMODULE   g_hmod = NULL;
@@ -31,57 +34,13 @@ static uintptr_t g_base = 0;          /* hoi4.exe 基址 */
 static uint32_t  g_img_size = 0;      /* SizeOfImage */
 static wchar_t   g_dll_dir[MAX_PATH]; /* 插件所在目录（含结尾反斜杠） */
 
-/* ===================== 本地化哈希表 ===================== */
-#define LOC_SLOTS 4096
-typedef struct { uint32_t hash; char* val; } LocEntry;
-static LocEntry g_loc[LOC_SLOTS];
-static int g_loc_count = 0;
-
-static uint32_t fnv1a(const char* s)
-{
-    uint32_t h = 2166136261u;
-    while (*s) { h ^= (uint8_t)*s++; h *= 16777619u; }
-    return h;
-}
-static int fnv1a_safe(const char* s, uint32_t* out)
-{
-    uint32_t h = 2166136261u;
-    for (int i = 0; i < 480; ++i) {
-        unsigned char c = (unsigned char)s[i];
-        if (!c) { *out = h; return 1; }
-        h ^= c; h *= 16777619u;
-    }
-    return 0;
-}
-static void loc_insert(uint32_t h, const char* val)
-{
-    if (!val || !val[0]) return;
-    uint32_t i = h & (LOC_SLOTS - 1);
-    for (int n = 0; n < LOC_SLOTS; ++n) {
-        if (!g_loc[i].val) {
-            g_loc[i].hash = h;
-            g_loc[i].val = _strdup(val);
-            g_loc_count++;
-            return;
-        }
-        if (g_loc[i].hash == h) {   /* 覆盖旧值 */
-            char* nv = _strdup(val);
-            if (nv) { free(g_loc[i].val); g_loc[i].val = nv; }
-            return;
-        }
-        i = (i + 1) & (LOC_SLOTS - 1);
-    }
-}
-static char* loc_lookup(uint32_t h)
-{
-    uint32_t i = h & (LOC_SLOTS - 1);
-    for (int n = 0; n < LOC_SLOTS; ++n) {
-        if (!g_loc[i].val) return NULL;
-        if (g_loc[i].hash == h) return g_loc[i].val;
-        i = (i + 1) & (LOC_SLOTS - 1);
-    }
-    return NULL;
-}
+/* ===================== 本地化引擎 ===================== */
+static LocEngine g_eng = {0};
+static int g_use_game_loc = 1;        /* 1=读取原版 simp_chinese 本地化 */
+static int g_game_loc_files = 0;
+static int g_game_loc_keys = 0;
+static int g_theater_aliases = 0;
+static wchar_t g_game_dir[MAX_PATH] = {0};
 
 /* ===================== 配置 / 字体状态 ===================== */
 static float   g_font_size = 18.0f;
@@ -95,6 +54,12 @@ static int     g_font_added = 0;
 static volatile LONG g_files_state = 0;  /* 0未加载 1加载中 2完成 */
 static HANDLE  g_log = INVALID_HANDLE_VALUE;
 static wchar_t g_font_file[MAX_PATH] = {0};
+
+static void wpath_to_utf8(const wchar_t* w, char* out, int cap)
+{
+    out[0] = 0;
+    if (w && cap > 0) WideCharToMultiByte(CP_UTF8, 0, w, -1, out, cap, NULL, NULL);
+}
 
 static void logmsg(const char* fmt, ...)
 {
@@ -176,64 +141,13 @@ static void load_ini(void)
         else if (!_stricmp(key, "font_index")) { g_font_index = atoi(val); if (g_font_index < 0 || g_font_index > 16) g_font_index = 0; }
         else if (!_stricmp(key, "full_cjk")) { g_full_cjk = atoi(val) ? 1 : 0; }
         else if (!_stricmp(key, "font_path")) { strncpy(g_font_path, val, sizeof(g_font_path) - 1); }
+        else if (!_stricmp(key, "use_game_loc")) { g_use_game_loc = atoi(val) ? 1 : 0; }
     }
     free(buf);
 }
 
-/* ===================== yml 解析 ===================== */
-static int hexval(char c)
-{
-    if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
-    return -1;
-}
-static void parse_yml(char* buf, size_t len)
-{
-    char* p = buf, *end = buf + len;
-    if (len >= 3 && (uint8_t)p[0] == 0xEF && (uint8_t)p[1] == 0xBB && (uint8_t)p[2] == 0xBF) p += 3;
-    while (p < end) {
-        char* line = p;
-        while (p < end && *p != '\n') p++;
-        char* le = p;
-        if (p < end) p++;
-        if (le > line && le[-1] == '\r') le--;
-        while (line < le && (*line == ' ' || *line == '\t')) line++;
-        if (line >= le || *line == '#' || *line == '/') continue;
-        char* colon = (char*)memchr(line, ':', (size_t)(le - line));
-        if (!colon) continue;
-        if (colon - line < 9 || memcmp(line, "IMG_", 4) != 0) continue;
-        uint32_t h = 0; int ok = 1;
-        for (char* q = line + 4; q < colon; ++q) {
-            int v = hexval(*q);
-            if (v < 0) { ok = 0; break; }
-            h = (h << 4) | (uint32_t)v;
-        }
-        if (!ok) continue;
-        char* q = colon + 1;
-        while (q < le && *q >= '0' && *q <= '9') q++;   /* 可选 :0 版本号 */
-        while (q < le && (*q == ' ' || *q == '\t')) q++;
-        if (q >= le || *q != '"') continue;
-        q++;
-        char val[1024]; int vi = 0;
-        while (q < le && *q != '"') {
-            if (*q == '\\' && q + 1 < le) {
-                q++;
-                char c = *q;
-                if (c == 'n') c = '\n';
-                else if (c == 't') c = '\t';
-                if (vi < (int)sizeof(val) - 1) val[vi++] = c;
-                q++;
-            } else {
-                if (vi < (int)sizeof(val) - 1) val[vi++] = *q;
-                q++;
-            }
-        }
-        val[vi] = 0;
-        if (vi > 0) loc_insert(h, val);
-    }
-}
-static void load_yml_files(void)
+/* ===================== 本地化文件加载 ===================== */
+static void load_plugin_yml_files(void)
 {
     wchar_t pat[MAX_PATH], dir[MAX_PATH];
     make_path(dir, g_dll_dir, L"hoi4_imgui_loc\\");
@@ -250,10 +164,132 @@ static void load_yml_files(void)
             lstrcatW(fp, fd.cFileName);
             size_t sz = 0;
             char* b = read_file_w(fp, &sz);
-            if (b) { parse_yml(b, sz); free(b); }
+            if (b) {
+                /* 动态键值表单独用 kv 解析；IMG_ 哈希表用原解析器 */
+                loc_parse_img_yml(g_eng.img_map, b, sz);
+                free(b);
+            }
         }
     } while (FindNextFileW(fh, &fd));
     FindClose(fh);
+}
+
+/* 读取插件附带显式键值表：AI 战略键 / AI 定位键 / 顾问子类型 / 缺失科技补译 */
+static void load_dynamic_key_file(void)
+{
+    wchar_t fp[MAX_PATH];
+    make_path(fp, g_dll_dir, L"hoi4_imgui_loc\\hoi4_imgui_dynamic.yml");
+    size_t sz = 0;
+    char* b = read_file_w(fp, &sz);
+    if (!b) {
+        char p8[MAX_PATH * 3];
+        wpath_to_utf8(fp, p8, sizeof(p8));
+        logmsg("dynamic yml: not found (%s)", p8);
+        return;
+    }
+    loc_parse_kv_yml(g_eng.dyn_map, b, sz, 1);
+    free(b);
+}
+
+/* 从 hoi4.exe 路径推导游戏根目录（带结尾反斜杠） */
+static void derive_game_dir(void)
+{
+    wchar_t exe[MAX_PATH];
+    DWORD n = GetModuleFileNameW(NULL, exe, MAX_PATH);
+    if (n > 0 && n < MAX_PATH) {
+        int i = (int)n - 1;
+        while (i > 0 && exe[i] != L'\\' && exe[i] != L'/') i--;
+        if (i > 0) {
+            exe[i + 1] = 0;
+            lstrcpyW(g_game_dir, exe);
+            return;
+        }
+    }
+    /* 退路：插件目录上一级（plugins\ 的父目录） */
+    lstrcpyW(g_game_dir, g_dll_dir);
+    int len = (int)lstrlenW(g_game_dir);
+    while (len > 0 && g_game_dir[len - 1] != L'\\' && g_game_dir[len - 1] != L'/') len--;
+    if (len > 0) g_game_dir[len] = 0;
+    len = (int)lstrlenW(g_game_dir);
+    while (len > 0 && g_game_dir[len - 1] != L'\\' && g_game_dir[len - 1] != L'/') len--;
+    if (len > 0) g_game_dir[len] = 0;
+}
+
+/* 读取原版 simp_chinese 目录中的 yml（UTF-8 BOM，key:0 "值" 格式） */
+static void load_game_loc(void)
+{
+    if (!g_use_game_loc) {
+        logmsg("game loc: disabled by ini");
+        return;
+    }
+    wchar_t dir[MAX_PATH], pat[MAX_PATH];
+    lstrcpyW(dir, g_game_dir);
+    lstrcatW(dir, L"localisation\\simp_chinese\\");
+    lstrcpyW(pat, dir);
+    lstrcatW(pat, L"*.yml");
+    WIN32_FIND_DATAW fd;
+    HANDLE fh = FindFirstFileW(pat, &fd);
+    if (fh == INVALID_HANDLE_VALUE) {
+        char d8[MAX_PATH * 3];
+        wpath_to_utf8(dir, d8, sizeof(d8));
+        logmsg("game loc: dir not found: %s", d8);
+        return;
+    }
+    do {
+        if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+            wchar_t fp[MAX_PATH];
+            lstrcpyW(fp, dir);
+            lstrcatW(fp, fd.cFileName);
+            size_t sz = 0;
+            char* b = read_file_w(fp, &sz);
+            if (b) {
+                loc_parse_kv_yml(g_eng.auto_map, b, sz, 0);
+                g_game_loc_files++;
+                free(b);
+            }
+        }
+    } while (FindNextFileW(fh, &fd));
+    FindClose(fh);
+    g_game_loc_keys = loc_map_count(g_eng.auto_map);
+    {
+        char d8[MAX_PATH * 3];
+        wpath_to_utf8(dir, d8, sizeof(d8));
+        logmsg("game loc: files=%d keys=%d dir=%s", g_game_loc_files, g_game_loc_keys, d8);
+    }
+}
+
+/* 读取 common\ai_faction_theaters\ai_faction_theaters.txt，把战区模板键映射到原版战区中文名 */
+static void load_ai_theater_aliases(void)
+{
+    if (!g_use_game_loc) return;
+    wchar_t fp[MAX_PATH];
+    lstrcpyW(fp, g_game_dir);
+    lstrcatW(fp, L"common\\ai_faction_theaters\\ai_faction_theaters.txt");
+    size_t sz = 0;
+    char* b = read_file_w(fp, &sz);
+    if (!b) {
+        char p8[MAX_PATH * 3];
+        wpath_to_utf8(fp, p8, sizeof(p8));
+        logmsg("ai theaters: not found: %s", p8);
+        return;
+    }
+    g_theater_aliases = loc_parse_ai_theaters(b, sz, g_eng.auto_map);
+    loc_add_fallback_aliases(g_eng.auto_map);
+    free(b);
+    logmsg("ai theaters: aliases=%d", g_theater_aliases);
+}
+
+static void init_loc_engine(void)
+{
+    if (!g_eng.img_map) g_eng.img_map = loc_map_create(4096, 1);
+    if (!g_eng.auto_map) g_eng.auto_map = loc_map_create(1u << 19, 0);
+    if (!g_eng.dyn_map) g_eng.dyn_map = loc_map_create(2048, 0);
+    derive_game_dir();
+    load_plugin_yml_files();
+    load_dynamic_key_file();
+    load_game_loc();
+    load_ai_theater_aliases();
+    loc_add_fallback_aliases(g_eng.auto_map);
 }
 
 /* ===================== 字体文件加载 ===================== */
@@ -306,44 +342,26 @@ static void load_all_files(void)
         return;
     }
     load_ini();
-    load_yml_files();
+    init_loc_engine();
     load_font_candidates();
     InterlockedExchange(&g_files_state, 2);
 }
 
 /* ===================== 文本翻译入口 ===================== */
-static const char* tr(const char* s)
+static const char* tr_n(const char* s, size_t len)
 {
     if (!s) return s;
-    /* 不再限制必须位于 hoi4.exe 静态区：部分界面文本（如 Characters 表里的 Advisor /
-       Country leader / Converted）是运行时拼出的堆/栈字符串，同样需要按内容哈希替换。 */
     if (g_files_state != 2) load_all_files();
-    uint32_t h;
-    if (!fnv1a_safe(s, &h)) return s;
-    char* t = loc_lookup(h);
-    if (t) return t;
-    /* 支持 "文本##ID" 写法：若整串没命中，尝试只翻译 ## 前部分并保留 ## 后缀 */
-    const char* pp = strstr(s, "##");
-    if (pp && pp > s && (size_t)(pp - s) < 400) {
-        char head[400];
-        size_t n = (size_t)(pp - s);
-        memcpy(head, s, n); head[n] = 0;
-        uint32_t h2;
-        if (fnv1a_safe(head, &h2)) {
-            char* t2 = loc_lookup(h2);
-            if (t2) {
-                static _Thread_local char tmp[1024];
-                _snprintf(tmp, sizeof(tmp) - 1, "%s%s", t2, pp);
-                tmp[sizeof(tmp) - 1] = 0;
-                return tmp;
-            }
-        }
-    }
-    return s;
+    return loc_tr_n(&g_eng, s, len);
+}
+static const char* tr(const char* s)
+{
+    return tr_n(s, 0);
 }
 
 /* ===================== Hook 基建 ===================== */
 typedef uint64_t (*fn4_t)(uint64_t, uint64_t, uint64_t, uint64_t);
+typedef uint64_t (*fn6_t)(uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t);
 
 #define ENUM_HOOKS(name, rva, code, reloc) HK_##name,
 typedef enum { HOOK_LIST(ENUM_HOOKS) HK_COUNT } HookId;
@@ -450,6 +468,34 @@ static void* add_custom_font(void* atlas)
 static uint64_t call_t(HookId id, uint64_t a, uint64_t b, uint64_t c, uint64_t d)
 {
     return ((fn4_t)(uintptr_t)g_tramp[id])(a, b, c, d);
+}
+
+static uint64_t det_text_ex(uint64_t a, uint64_t b, uint64_t c, uint64_t d)
+{
+    /* TextV / TextUnformatted 的公共最终入口：格式化后的动态整串在这里统一拦截 */
+    size_t len = 0;
+    if (b > a && (uint64_t)(b - a) < 2047) len = (size_t)(b - a);
+    const char* t = tr_n((const char*)(uintptr_t)a, len);
+    if ((uint64_t)(uintptr_t)t != a) b = 0; /* 翻译后重新按 NUL 计算结尾 */
+    return call_t(HK_TEXT_EX, (uint64_t)(uintptr_t)t, b, c, d);
+}
+static uint64_t det_inputtext(uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64_t e, uint64_t f)
+{
+    /* ImGui::InputText(label, buf, size, flags, callback, user_data) */
+    a = (uint64_t)(uintptr_t)tr((const char*)(uintptr_t)a);
+    return ((fn6_t)(uintptr_t)g_tramp[HK_INPUTTEXT])(a, b, c, d, e, f);
+}
+static uint64_t det_radiobutton(uint64_t a, uint64_t b, uint64_t c, uint64_t d)
+{
+    /* ImGui::RadioButton(label, active) */
+    a = (uint64_t)(uintptr_t)tr((const char*)(uintptr_t)a);
+    return call_t(HK_RADIOBUTTON, a, b, c, d);
+}
+static uint64_t det_tabitem(uint64_t a, uint64_t b, uint64_t c, uint64_t d)
+{
+    /* ImGui::BeginTabItem(label, p_open, flags) */
+    a = (uint64_t)(uintptr_t)tr((const char*)(uintptr_t)a);
+    return call_t(HK_TABITEM, a, b, c, d);
 }
 
 static uint64_t det_textv(uint64_t a, uint64_t b, uint64_t c, uint64_t d)
@@ -565,6 +611,10 @@ static void install_all_hooks(void)
     detour_table[HK_SELECTABLE] = (void*)det_selectable;
     detour_table[HK_COLLAPSE]   = (void*)det_collapse;
     detour_table[HK_BEGIN]      = (void*)det_begin;
+    detour_table[HK_TEXT_EX]    = (void*)det_text_ex;
+    detour_table[HK_INPUTTEXT]  = (void*)det_inputtext;
+    detour_table[HK_RADIOBUTTON]= (void*)det_radiobutton;
+    detour_table[HK_TABITEM]    = (void*)det_tabitem;
     detour_table[HK_FONTDEF]    = (void*)det_fontdef;
 
     uint32_t rva; const uint8_t* code; uint32_t clen; const HookReloc* rel; uint32_t rcnt;
@@ -618,8 +668,10 @@ BOOL WINAPI DllMain(HINSTANCE hinst, DWORD reason, LPVOID reserved)
         {
             char fpath[520]; fpath[0] = 0;
             if (g_font_file[0]) WideCharToMultiByte(CP_ACP, 0, g_font_file, -1, fpath, sizeof(fpath), NULL, NULL);
-            logmsg("files: loc_entries=%d font=%s size=%u font_size=%.1f font_index=%d full_cjk=%d",
-                   g_loc_count, fpath[0] ? fpath : "(none)", (unsigned)g_ttf_size, g_font_size, g_font_index, g_full_cjk);
+            logmsg("files: loc_entries=%d auto_keys=%d dyn_keys=%d theater_aliases=%d game_loc_files=%d font=%s size=%u font_size=%.1f font_index=%d full_cjk=%d",
+                   loc_map_count(g_eng.img_map), loc_map_count(g_eng.auto_map), loc_map_count(g_eng.dyn_map),
+                   g_theater_aliases, g_game_loc_files, fpath[0] ? fpath : "(none)",
+                   (unsigned)g_ttf_size, g_font_size, g_font_index, g_full_cjk);
         }
         install_all_hooks();    /* 安装 ImGui 文本/控件/字体 Hook */
         logmsg("init done");

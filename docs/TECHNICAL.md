@@ -41,7 +41,11 @@ UI 注册表指针槽 RVA `0x33E3DD0`，计数 `0x33E3DDC`，条目 0x48 字节�
 | 名称 | RVA | 说明 |
 |---|---:|---|
 | `ImGui::TextV` | `0x225B7A0` | 文本绘制主入口 `TextV(fmt, va_list)` |
+| `ImGui::TextEx`（最终入口） | `0x225B350` | `TextV` 格式化后与 `TextUnformatted` 共用的最终文本入口 |
 | `TextEx` 薄包装 | `0x225B790` | `ImGui::TextUnformatted` 类，rcx=text, rdx=text_end |
+| `ImGui::InputText` | `0x22536E0` | label 在 rcx；6 参数（含回调/用户数据） |
+| `ImGui::RadioButton` | `0x2257170` | rcx=label, rdx=active |
+| `ImGui::BeginTabItem` | `0x224FF60` | rcx=label, rdx=p_open, r8d=flags |
 | 彩色文本包装 1 | `0x225B8A0` | 转调 `0x225C360`，rdx=fmt |
 | 彩色文本包装 2 | `0x225B8D0` | rcx=label → `0x225B960` |
 | 彩色文本包装 3 | `0x225B930` | 转调 `0x225C420`，rdx=fmt |
@@ -60,6 +64,10 @@ hook 列表由 `tools/gen_hooks.py` 自动生成到 `src/hooks_gen.h`：
 TARGETS = [
     ('TEXTV',      0x225b7a0, ...),  # ImGui::TextV
     ('TEXT_RAW',   0x225b790, ...),  # TextEx 薄包装
+    ('TEXT_EX',    0x225b350, ...),  # TextEx 最终入口
+    ('INPUTTEXT',  0x22536e0, ...),  # ImGui::InputText（6 参数）
+    ('RADIOBUTTON',0x2257170, ...),  # ImGui::RadioButton
+    ('TABITEM',    0x224ff60, ...),  # ImGui::BeginTabItem
     ('TEXT_C1',    0x225b8a0, ...),
     ('TEXT_C2',    0x225b930, ...),
     ('TEXT_LBL',   0x225b8d0, ...),
@@ -89,25 +97,44 @@ TARGETS = [
 ### 3.2 Detour 的文本替换
 
 - `TextV(fmt, va_list)`：替换 rcx 指向的格式串指针；
+- `TextEx` 最终入口（`TEXT_EX`）：拦截格式化后的整串文本（`rcx=text, rdx=text_end`，按 `rdx-rcx` 切片避免越界），动态 `%s` 参数拼接后的字符串在这里统一翻译；翻译改变指针时把 `text_end` 清零，交给原函数重新计算长度；
+- `InputText`（`INPUTTEXT`）：用 6 参数 detour 完整转发栈上第 5/6 参数，替换 rcx 的 label；
+- `RadioButton` / `BeginTabItem`：替换 rcx 的 label；
 - `TextUnformatted`（`TEXT_RAW`）：替换 rcx 指向文本，并将 `text_end`（rdx）清零避免旧指针长度截断；
 - `TextColored` 等 3 个包装：替换对应参数寄存器里的格式串/label 指针；
 - `Button` / `Checkbox` / `Selectable` / `CollapsingHeader` / `Begin`：替换 rcx 的 label/窗口名。
 
-替换函数 `tr(const char* s)`：
+替换函数 `tr()` / `tr_n()` 委托给 `src/loc_engine.c` 的 `loc_tr()` / `loc_tr_n()`：
 
-- 不再限制指针必须位于 `hoi4.exe` 镜像内：部分界面文本（如 Characters 窗口表里的 `Advisor`、`Country leader`、`Converted`）是运行时拼出的堆/栈字符串，放开后同样能按内容哈希匹配；
-- 计算 FNV1a-32 哈希查 4096 槽开放寻址哈希表；
-- 若整串未命中且包含 `##`，则只对 `##` 前半部分查表，命中后拼回 `##ID` 后缀（ImGui 靠 label 文本生成控件 ID，翻译后可通过 `##ID` 避免 ID 冲突）。
+1. **整串精确查表**：先查 `hoi4_imgui_loc.yml`（FNV1a-32 哈希表 4096 槽），再查 `hoi4_imgui_dynamic.yml`（107 条显式键值），最后查原版游戏本地化词典（约 13.2 万键）；若含 `##` 则拆出前缀查表并拼回后缀；
+2. **动态规则**：
+   - 国家 TAG + 编号：`ENG (2)` → `不列颠 (2)`（查原版 `ENG:`）；
+   - AI 战略折叠项：`antagonize: 40` → `对抗：40`；
+   - 战区模板地区行：`western_europe - 11 个地区` → `西欧 - 11 个地区`；
+   - `Detectable targets (29)`、`War (engaged > 0.1)`、`Surrender (surrender > 0)` 等动态状态串；
+   - 斜杠复合角色：`Advisor/Unit leader` → `顾问/部队指挥官`；
+   - 调试串片段替换：`Weight=`/`Score:`/`, PP cost:`/`Rule:`/`Connected With Theatre:`/`Unit:`/`FrontId:`/`Front `/`debugId=`/`state=`/`(defense)`/`Id: `/`Demand:`/`Assigned:`/`ExternalDemand:`/`Armies:`/`Divisions:`/`SectionID:`/`Enemy Provinces:`/`Cached Max Supply:`/`Actual Supply Use:`/`MAJOR - `/`DIST: ` 等；
+   - 方括号标签：`[advisor xxx]` 查顾问子类型表并输出 `[顾问：政治顾问]`，`[idea]` → `[理念]` 等。
+3. **字符编码**：`loc_tr()` 返回线程局部缓冲区；`s == t_out` 时直接返回，避免 `TextUnformatted` 二次进入 `TextEx` 时自覆盖。
 
 ## 4. 本地化 yml
 
-插件启动时（`DllMain`）一次性扫描 `<插件目录>\hoi4_imgui_loc\*.yml`：
+插件启动时（`DllMain`）一次性加载三类词典：
 
-- 标准 HOI4 本地化文件格式：UTF-8 **带 BOM**、LF 换行、`l_simp_chinese:` 头；
-- 每行 ` IMG_<8位十六进制 FNV1a-32>:0 "译文" # 注释`；
-- key 是**英文原文 UTF-8 字节**的 FNV1a-32（偏移 basis 2166136261，prime 16777619）；
-- 解析器支持 `\"`、`\n`、`\t` 转义；忽略 `#` 注释行和非 `IMG_` 行；
-- 当前仓库自带 yml 共 778 条，已翻译 588 条可见文本；剩余多为内部 ID、字符串碎片或纯格式串。
+1. **插件哈希词典** `<插件目录>\hoi4_imgui_loc\*.yml`：
+   - 标准 HOI4 本地化文件格式：UTF-8 **带 BOM**、LF 换行、`l_simp_chinese:` 头；
+   - 每行 ` IMG_<8位十六进制 FNV1a-32>:0 "译文" # 注释`；
+   - key 是**英文原文 UTF-8 字节**的 FNV1a-32（偏移 basis 2166136261，prime 16777619）；
+   - 当前 `hoi4_imgui_loc.yml` 共 910 条。
+2. **插件显式键值表** `hoi4_imgui_dynamic.yml`：107 条（45 AI 战略 + 46 AI 定位 + 11 顾问子类型 + 5 缺失科技补译），使用 `key:0 "译文"` / `key: "译文"`。
+3. **原版游戏本地化**（`use_game_loc=1` 时）：
+   - 从 `GetModuleFileNameW(NULL)` 推导游戏根目录；
+   - 扫描 `localisation\simp_chinese\*.yml`（本机 216 个文件、12.72 MB、约 13.2 万键），`key:0 "文本"` 格式解析入开放寻址表（524288 槽）；
+   - 值中的 `$变量$` 在查表时递归解析（最多 7 层），如 `explosive_ammo_equipment` → `$mega_gun_emplacement$` → `多级加速大口径火炮`；
+   - 解析 `common\ai_faction_theaters\ai_faction_theaters.txt`：按 `name = theater_xxx` 把 30 个模板块键映射到原版战区中文名（`east_africa`/`middle_east` 原版已有同名键，实际新增 28 个别名；`north_africa_uk` 特判为「北非（英）」）；
+   - 对原版中文 yml 缺失的 5 个科技键补译：`photo_reconnaissance`、`improved_ship_hull_light`、`improved_ship_hull_cruiser`、`bba_improved_transport_plane`、`wartime_train`。
+
+解析器支持 `\"`、`\n`、`\t` 转义与 `:0` 版本号跳过；忽略 `#` 注释行。ini 中 `use_game_loc=0` 可关闭原版词典读取（此时科技/装备/国家/战区模板等动态键仍可用 `hoi4_imgui_dynamic.yml` 查询）。
 
 `gen_yml.py` 可从硬编码字符串清单（每行 `RVA\t英文原文`）生成初始模板；重新运行会保留已有译文。
 
@@ -178,7 +205,7 @@ AddFontDefault(done) atlas=0000021E47177780 fonts=1 first=......
 
 ```bash
 pip install ziglang
-zig cc -target x86_64-windows-gnu -shared -O2 -o hoi4_imgui_loc.dll src/hoi4_imgui_loc.c
+zig cc -target x86_64-windows-gnu -shared -O2 -o hoi4_imgui_loc.dll src/hoi4_imgui_loc.c src/loc_engine.c
 ```
 
 - C 源码为纯 C（`WIN32_LEAN_AND_MEAN` + `<windows.h>`），无第三方运行时依赖；
@@ -190,7 +217,9 @@ zig cc -target x86_64-windows-gnu -shared -O2 -o hoi4_imgui_loc.dll src/hoi4_img
 
 ```text
 hoi4_imgui_loc start: base=0x7ff6eea70000 size=0x38a9000
-files: loc_entries=778 font=C:\Windows\Fonts\msyh.ttc size=19704352 font_size=18.0 font_index=0 full_cjk=1
+game loc: files=216 keys=131785 dir=C:\SteamLibrary\steamapps\common\Hearts of Iron IV\localisation\simp_chinese\
+ai theaters: aliases=28
+files: loc_entries=910 auto_keys=131818 dyn_keys=107 theater_aliases=28 game_loc_files=216 font=C:\Windows\Fonts\msyh.ttc size=19704352 font_size=18.0 font_index=0 full_cjk=1
 hook TEXTV      rva=0x225b7a0 -> OK
 ...
 hook FONTDEF    rva=0x225edb0 -> OK
@@ -209,6 +238,6 @@ AddFontDefault(done) atlas=... fonts=2 first=...
 ## 8. 已知限制
 
 - RVA/结构体偏移与 `hoi4.exe` 版本强绑定（校验和见 README），换版本需重新逆向并生成 `hooks_gen.h`；
-- 未覆盖全部 ImGui 控件文本路径（如 `ImGui::Text("%s", dynamic_str)` 的参数、Combo 内部项等），少量遗漏仍可能英文；
+- 未覆盖全部 ImGui 控件文本路径（如未出现在截图中的 Combo 内部项等），少量遗漏仍可能英文；
 - 翻译后控件 ID 会变化，译文冲突时用 `##ID` 后缀区分；
 - `full_cjk=1` 字体图集约 2.1 万汉字，首次启动/显存开销略高。
