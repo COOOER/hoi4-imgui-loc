@@ -22,7 +22,7 @@
 
 - **非侵入的な注入**：`hoi4.exe` を改変せず、ゲームの Mod 読み込み機構にも依存しません。`version.dll` が `<ゲームフォルダ>\plugins\*.dll` を自動読み込みします。
 - **テキストローカライズ**：元の英語文字列の FNV1a-32 ハッシュで `hoi4_imgui_loc.yml` を検索し、一致したら描画テキストポインタを置き換えます。`##ID` サフィックスの保持に対応し、ヒープ/スタック上の動的文字列もサポートします。
-- **コントロールと動的テキストの補完**：全 16 個の hook。`TextEx` 最終テキスト入口、`InputText`、`RadioButton`、`BeginTabItem`、および `TreeNodeBehavior`（`0x225B960`、`TreeNode`/`TreeNodeEx`/`CollapsingHeader` の共通入口で AI 定位・AI 戦略ルートリスト・戦域テンプレート群などのツリー表示を網羅）を追加。動的断片、特性補正フィールド、科学者専門分野、訓練閾値 define、航空機型番名もルール/表で翻訳します。
+- **コントロールと動的テキストの補完**：全 16 個の hook。`TextEx` 最終テキスト入口、`InputText`、`RadioButton`、`BeginTabItem`、および `TreeNodeBehavior`（`0x2262180`、`TreeNode`/`TreeNodeEx`/`CollapsingHeader` の共通入口で AI 定位・AI 戦略ルートリスト・戦域テンプレート群などのツリー表示を網羅）を追加。動的断片、特性補正フィールド、科学者専門分野、訓練閾値 define、航空機型番名もルール/表で翻訳します。
 - **ゲーム/Mod ローカライズの自動読み込み**：原版 `localisation\simp_chinese\*.yml` に加え、ローカルおよび Steam ワークショップ Mod の `localisation\simp_chinese\*.yml` を自動走査（Mod 译文が原版を上書き）。`$変数$` の再帰解決、HOI4 色コードの除去、`hoi4_imgui_dynamic.yml`（160 条）による不足キー補完に対応します。
 - **中国語フォント注入**：`ImFontAtlas::AddFontDefault` を hook し、デフォルトフォントの前に TTF/TTC/OTF 中国語フォントを注入して ImGui のデフォルトフォント `Fonts[0]` にします。ゲーム起動中に複数のフォントアトラスが作成されるケースにも対応します。
 - **標準 HOI4 ローカライズ形式**：`l_simp_chinese:` ヘッダ、UTF-8 BOM 付き、LF 改行、` IMG_<8桁FNV1aハッシュ>:0 "テキスト"`。
@@ -136,8 +136,8 @@ python tools/gen_yml.py <hardcoded_strings.txt> release/plugins/hoi4_imgui_loc/h
 ## 既知の制限
 
 - **バージョン固定**：すべての hook RVA と `ImFontConfig`/`ImFontAtlas` オフセットは以下の `hoi4.exe` を逆解析したものです。他のゲームバージョンやチェックサムでは異なり、失敗やクラッシュの原因になります：
-  - PE32+ x64、MSVC 14.42、56,556,664 バイト
-  - SHA256：`1beb2a38fe2d747e5b7adb9b9648e350b0b851845dd228ffb87d2d2ac1b63a9f`
+  - PE32+ x64、MSVC 14.42、56,600,184 バイト
+  - SHA256：`d4584fdaf6593ca08696715c8fb773a87bde28727c92b6b7f796c9b01aab16fe`
 - **一部テキストは英語のまま**：現在 `TextV`/`TextUnformatted`/`Button`/`Checkbox`/`Selectable`/`CollapsingHeader`/`Begin` および色付きテキストラッパー関数をカバーしています。他のウィジェットや `ImGui::Text("%s", ...)` パラメータ経由の動的テキストは置き換えられない場合があります。今後 hook や翻訳エントリを追加して対応できます。
 - **全 CJK のオーバーヘッド**：`full_cjk=1` は約 2.1 万字をラスタライズするため、起動がやや遅く、VRAM 使用量が少し増えます。`full_cjk=0` にするとラテン/句読点のみになります。
 - バージョン改造ツール（トレーナー）や他言語版 exe での動作は保証されません。

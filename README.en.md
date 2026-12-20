@@ -22,7 +22,7 @@ This plugin is injected into the game process through the `version.dll` proxy lo
 
 - **Non-invasive injection**: does not modify `hoi4.exe` and does not rely on the game's mod-loading mechanism; `version.dll` automatically loads `<game directory>\plugins\*.dll`.
 - **Text localization**: looks up `hoi4_imgui_loc.yml` by the FNV1a-32 hash of the original English string and replaces the drawn text pointer on a hit; supports preserving the `##ID` suffix and handles dynamic strings on both heap and stack.
-- **Expanded controls & dynamic text**: 16 hooks in total, adding the `TextEx` final text entry, `InputText`, `RadioButton`, `BeginTabItem`, and `TreeNodeBehavior` (`0x225B960`, the common entry for `TreeNode`/`TreeNodeEx`/`CollapsingHeader` labels, covering AI roles, the AI strategy root list, theater template groups and other tree lists); dynamic fragments, modifier fields, scientist specializations, training defines and aircraft model names are translated by rule or table.
+- **Expanded controls & dynamic text**: 16 hooks in total, adding the `TextEx` final text entry, `InputText`, `RadioButton`, `BeginTabItem`, and `TreeNodeBehavior` (`0x2262180`, the common entry for `TreeNode`/`TreeNodeEx`/`CollapsingHeader` labels, covering AI roles, the AI strategy root list, theater template groups and other tree lists); dynamic fragments, modifier fields, scientist specializations, training defines and aircraft model names are translated by rule or table.
 - **Game and mod localization loading**: loads vanilla `localisation\simp_chinese\*.yml` and automatically scans local and Steam Workshop mods' `localisation\simp_chinese\*.yml` (mod entries override vanilla), including redirected Documents folders; resolves `$variables$`, strips HOI4 color codes, and fills missing keys from `hoi4_imgui_dynamic.yml` (160 entries).
 - **Chinese font injection**: hooks `ImFontAtlas::AddFontDefault` and injects a TTF/TTC/OTF Chinese font before the default font, making it the ImGui default font `Fonts[0]`; handles multiple font atlases created during game startup.
 - **Standard HOI4 localization format**: `l_simp_chinese:` header, UTF-8 with BOM, LF line endings, ` IMG_<8-digit FNV1a hash>:0 "text"`.
@@ -136,8 +136,8 @@ python tools/gen_yml.py <hardcoded_strings.txt> release/plugins/hoi4_imgui_loc/h
 ## Known limitations
 
 - **Version binding**: all hook RVAs and `ImFontConfig`/`ImFontAtlas` offsets were reverse-engineered from the `hoi4.exe` below; other game versions or checksums differ and may fail or crash:
-  - PE32+ x64, MSVC 14.42, 56,556,664 bytes
-  - SHA256: `1beb2a38fe2d747e5b7adb9b9648e350b0b851845dd228ffb87d2d2ac1b63a9f`
+  - PE32+ x64, MSVC 14.42, 56,600,184 bytes
+  - SHA256: `d4584fdaf6593ca08696715c8fb773a87bde28727c92b6b7f796c9b01aab16fe`
 - **Some text remains English**: covers `TextV`/`TextUnformatted`/`TextEx`/`InputText`/`RadioButton`/`BeginTabItem`/`Button`/`Checkbox`/`Selectable`/`CollapsingHeader`/`TreeNodeBehavior`/`Begin` and tree-node wrappers; uncommon widgets or new strings may still need extra hooks or entries. Character names, debug IDs and supply debug nodes (`Node #95 (N)`) are intentionally left unchanged.
 - **Full CJK overhead**: `full_cjk=1` rasterizes ~21,000 Chinese glyphs, so startup is slightly slower and VRAM usage a bit higher; set `full_cjk=0` to keep only Latin/punctuation.
 - Not guaranteed to work with version modifiers/trainers or non-English exes.

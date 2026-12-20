@@ -21,7 +21,7 @@
 
 - **非侵入式注入**：不改 `hoi4.exe`，不依赖游戏 Mod 加载机制；由 `version.dll` 自动加载 `<游戏目录>\plugins\*.dll`。
 - **文本本地化**：按原英文串的 FNV1a-32 哈希查 `hoi4_imgui_loc.yml`，命中后替换绘制文本指针；支持 `##ID` 后缀保留、堆/栈动态字符串，并在 `TextV`/`TextUnformatted` 共用的最终文本入口统一处理格式化后的整串文本。
-- **动态文本与控件补全**：共 16 个 Hook，新增 `TextEx` 最终入口、`InputText`、`RadioButton`、`BeginTabItem` 与树节点最终入口 `TreeNodeBehavior`（`0x225B960`，统一拦截 `TreeNode`/`TreeNodeEx`/`CollapsingHeader` 的标签，AI 定位、AI 战略根列表、战区模板分组等树形列表随之中文化）；补全国家 TAG、AI 战略键/定位键、顾问子类型、特质修正字段、调试拼接字段（`Base=`、`Path=`、`Front`/`FrontId`/`Score`/`Demand`/`Supply` 等）的中文替换。
+- **动态文本与控件补全**：共 16 个 Hook，新增 `TextEx` 最终入口、`InputText`、`RadioButton`、`BeginTabItem` 与树节点最终入口 `TreeNodeBehavior`（`0x2262180`，统一拦截 `TreeNode`/`TreeNodeEx`/`CollapsingHeader` 的标签，AI 定位、AI 战略根列表、战区模板分组等树形列表随之中文化）；补全国家 TAG、AI 战略键/定位键、顾问子类型、特质修正字段、调试拼接字段（`Base=`、`Path=`、`Front`/`FrontId`/`Score`/`Demand`/`Supply` 等）的中文替换。
 - **自动读取游戏与模组本地化**：启动时读取 `<游戏目录>\localisation\simp_chinese\*.yml` 与 `common\ai_faction_theaters\ai_faction_theaters.txt`，并自动定位用户文档目录（支持被重定向的“我的文档”，如 `E:\AAN`）、扫描本地模组与 Steam 工坊模组的 `localisation\simp_chinese\*.yml`（递归子目录，模组译文优先覆盖原版），科技、装备原型、舰船类型、国家 TAG、模组决议、AI 阵营战区模板自动使用已有中文名（支持 `$变量$` 递归解析与 `§R` 等颜色码清理）；缺失键由 `hoi4_imgui_dynamic.yml` 补译（含 AI 装备历史飞机型号名）。
 - **中文字体注入**：hook `ImFontAtlas::AddFontDefault`，在默认字体之前注入 TTF/TTC/OTF 中文字体，使其成为 ImGui 默认字体 `Fonts[0]`；兼容游戏启动期间创建多个字体图集的情况。
 - **标准 HOI4 本地化格式**：`l_simp_chinese:` 头、UTF-8 带 BOM、LF 换行，` IMG_<8位FNV1a哈希>:0 "文本"`。
@@ -149,8 +149,8 @@ python tools/gen_yml.py <hardcoded_strings.txt> release/plugins/hoi4_imgui_loc/h
 ## 已知限制
 
 - **版本绑定**：所有 hook RVA、`ImFontConfig`/`ImFontAtlas` 偏移均按以下 `hoi4.exe` 逆向得到，其他游戏版本/校验和不同会失效甚至崩溃：
-  - PE32+ x64，MSVC 14.42，56,556,664 字节
-  - SHA256：`1beb2a38fe2d747e5b7adb9b9648e350b0b851845dd228ffb87d2d2ac1b63a9f`
+  - PE32+ x64，MSVC 14.42，56,600,184 字节
+  - SHA256：`d4584fdaf6593ca08696715c8fb773a87bde28727c92b6b7f796c9b01aab16fe`
 - **个别文本仍可能为英文**：已覆盖 `TextV`/`TextUnformatted`/`TextEx` 最终文本、`InputText`、`RadioButton`、`BeginTabItem`、`TreeNodeBehavior`、`Button`/`Checkbox`/`Selectable`/`CollapsingHeader`/`Begin` 及树节点包装函数，并对常见动态拼接串做规则翻译；未在截图中出现的其他控件或新版本新增字符串仍可能需要继续补规则/映射。
 - **调试 ID 保留原样**：人物姓名、单位编制内部 ID（`FrontId` 前/`ya` 后）、括号内调试 ID 及补给浮窗的 `Node #95 (N)` 等调试节点编号按既有约定不翻译；训练门槛 define 标识符（`STOP_TRAINING_*`、`DEPLOY_MIN_*` 等）已映射为中文说明。
 - **全量 CJK 开销**：`full_cjk=1` 会栅格化约 2.1 万汉字，启动稍慢、显存占用略高；可改 `full_cjk=0` 仅保留拉丁/标点。

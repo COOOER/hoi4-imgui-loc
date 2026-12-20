@@ -726,6 +726,8 @@ static int install_hook(HookId id, uint32_t rva, const uint8_t* code, uint32_t c
                         const HookReloc* rel, uint32_t rel_cnt, void* detour)
 {
     uintptr_t target = g_base + rva;
+    /* 版本校验：目标地址必须确实是指定的函数序言，避免换版本后误报 OK 并破坏无关指令 */
+    if (memcmp((const void*)target, code, code_len) != 0) return 0;
     uint8_t* blk = alloc_near(target, 0x1000);
     if (!blk) return 0;
     uint8_t* stub = blk;             /* 入口跳板：jmp detour */
@@ -787,7 +789,7 @@ static void* add_custom_font(void* atlas)
     *(uint32_t*)(cfg + 0x4c)   = 0;            /* FontBuilderFlags */
     *(float*)(cfg + 0x50)      = 1.0f;         /* RasterizerMultiply */
     *(uint16_t*)(cfg + 0x54)   = 0xffff;       /* EllipsisChar */
-    addfont_t fn = (addfont_t)(g_base + 0x225eaf0u); /* ImFontAtlas::AddFont */
+    addfont_t fn = (addfont_t)(g_base + 0x2265310u); /* ImFontAtlas::AddFont（1.20.2.1 新版） */
     void* ret = fn(atlas, cfg);
     return ret;
 }

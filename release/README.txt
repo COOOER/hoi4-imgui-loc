@@ -64,9 +64,12 @@
    ImFontAtlas 的字体注入结果。
 
 【注意事项 / 已知限制】
+- 本更新包（2026-12-20 适配版）针对 1.20.2.1/develop 新版 hoi4.exe 重新定位了
+  全部 16 个 hook 与 AddFont 地址；安装 hook 前会校验目标函数入口字节，
+  若 exe 版本不符会直接在日志中显示 FAIL，不再出现“地址已失配仍报 OK”。
 - 所有 hook RVA 与 ImFontConfig/ImFontAtlas 结构偏移均按以下 hoi4.exe 逆向：
-  PE32+ x64，MSVC 14.42，56,556,664 字节
-  SHA256: 1beb2a38fe2d747e5b7adb9b9648e350b0b851845dd228ffb87d2d2ac1b63a9f
+  PE32+ x64，MSVC 14.42，56,600,184 字节
+  SHA256: d4584fdaf6593ca08696715c8fb773a87bde28727c92b6b7f796c9b01aab16fe
   换游戏版本/校验和不同会失效甚至闪退。
 - 个别文本仍可能英文（未被对应 hook 覆盖的控件/格式化参数）；人物姓名、
   调试 ID、补给节点 Node #95 (N) 等按约定保留原样。

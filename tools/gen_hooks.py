@@ -15,23 +15,25 @@ data = open(EXE, 'rb').read()
 # 本工具仅针对下面这一版 hoi4.exe（.text 节 VA=0x1000, Raw=0x400）的 RVA 偏移换算
 def rva2off(r): return 0x400 + (r - 0x1000)
 
+# 2026-12-20 1.20.2.1/develop 新版 hoi4.exe（56,600,184 字节）
+# 相对旧版：ImGui 文本/控件簇整体 +0x6820，BEGIN 单独 +0x67D0
 TARGETS = [
-    ('TEXTV',      0x225b7a0, 'ImGui::TextV(fmt, va_list)'),
-    ('TEXT_RAW',   0x225b790, 'TextEx 薄包装 (text, text_end)'),
-    ('TEXT_EX',    0x225b350, 'ImGui::TextEx 最终文本入口 (TextV/TextUnformatted 共用)'),
-    ('INPUTTEXT',  0x22536e0, 'ImGui::InputText(label, buf, size, flags, cb, data)'),
-    ('RADIOBUTTON',0x2257170, 'ImGui::RadioButton(label, active)'),
-    ('TABITEM',    0x224ff60, 'ImGui::BeginTabItem(label, p_open, flags)'),
-    ('TEXT_C1',    0x225b8a0, '(?, fmt, ...) -> 0x225c360'),
-    ('TEXT_C2',    0x225b930, '(?, fmt, ...) -> 0x225c420'),
-    ('TEXT_LBL',   0x225b8d0, '(label) -> 0x225b960'),
-    ('BUTTON',     0x2250340, 'ImGui::Button(label)'),
-    ('CHECKBOX',   0x2250b60, 'ImGui::Checkbox(label, bool*)'),
-    ('SELECTABLE', 0x2258050, 'ImGui::Selectable(label, ...)'),
-    ('COLLAPSE',   0x2251380, 'CollapsingHeader(label, flags)'),
-    ('TREENODE',   0x225b960, 'ImGui::TreeNodeBehavior(id, flags, label, label_end)'),
-    ('BEGIN',      0x2234b30, 'ImGui::Begin(name, p_open, flags)'),
-    ('FONTDEF',    0x225edb0, 'ImFontAtlas::AddFontDefault(cfg)'),
+    ('TEXTV',      0x2261fc0, 'ImGui::TextV(fmt, va_list)'),
+    ('TEXT_RAW',   0x2261fb0, 'TextEx 薄包装 (text, text_end)'),
+    ('TEXT_EX',    0x2261b70, 'ImGui::TextEx 最终文本入口 (TextV/TextUnformatted 共用)'),
+    ('INPUTTEXT',  0x2259f00, 'ImGui::InputText(label, buf, size, flags, cb, data)'),
+    ('RADIOBUTTON',0x225d990, 'ImGui::RadioButton(label, active)'),
+    ('TABITEM',    0x2256780, 'ImGui::BeginTabItem(label, p_open, flags)'),
+    ('TEXT_C1',    0x22620c0, '(?, fmt, ...) -> 0x2262b80'),
+    ('TEXT_C2',    0x2262150, '(?, fmt, ...) -> 0x2262c40'),
+    ('TEXT_LBL',   0x22620f0, '(label) -> 0x2262180'),
+    ('BUTTON',     0x2256b60, 'ImGui::Button(label)'),
+    ('CHECKBOX',   0x2257380, 'ImGui::Checkbox(label, bool*)'),
+    ('SELECTABLE', 0x225e870, 'ImGui::Selectable(label, ...)'),
+    ('COLLAPSE',   0x2257ba0, 'CollapsingHeader(label, flags)'),
+    ('TREENODE',   0x2262180, 'ImGui::TreeNodeBehavior(id, flags, label, label_end)'),
+    ('BEGIN',      0x223b300, 'ImGui::Begin(name, p_open, flags)'),
+    ('FONTDEF',    0x22655d0, 'ImFontAtlas::AddFontDefault(cfg)'),
 ]
 
 md = Cs(CS_ARCH_X86, CS_MODE_64)

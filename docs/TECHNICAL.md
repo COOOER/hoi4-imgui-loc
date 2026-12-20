@@ -2,8 +2,8 @@
 
 本文记录 `hoi4_imgui_loc.dll` 的实现原理、逆向得到的 `hoi4.exe` 内部地址与结构体布局、踩坑记录及限制。所有偏移均基于下列 `hoi4.exe` 实测，换版本必须重新分析。
 
-- `hoi4.exe`：PE32+ x64，MSVC 14.42，56,556,664 字节
-- SHA256：`1beb2a38fe2d747e5b7adb9b9648e350b0b851845dd228ffb87d2d2ac1b63a9f`
+- `hoi4.exe`：PE32+ x64，MSVC 14.42，56,600,184 字节
+- SHA256：`d4584fdaf6593ca08696715c8fb773a87bde28727c92b6b7f796c9b01aab16fe`
 - ImageBase：`0x140000000`（文档中 RVA 均相对 ImageBase）
 - 节表：`.text` VA `0x1000` / Raw `0x400`，`.rdata` VA `0x2789000`，`.data` VA `0x3103000`
 
@@ -23,6 +23,8 @@
 
 ## 2. 控制台命令与 ImGui 入口
 
+> 说明：本节中的 `imgui` 控制台命令处理函数、UI 注册表槽与窗口名列表来自早期版本逆向记录，仅供了解入口原理，插件实际未读取这些地址，换版后未逐一重定位；下方 ImGui 函数表与 `AddFont` 已按当前 `hoi4.exe` 重新定位并实测。
+
 `imgui` 控制台命令处理函数 RVA `0x2B3220`，命令字符串 RVA `0x27AE824`；子命令：
 
 ```text
@@ -40,45 +42,47 @@ UI 注册表指针槽 RVA `0x33E3DD0`，计数 `0x33E3DDC`，条目 0x48 字节�
 
 | 名称 | RVA | 说明 |
 |---|---:|---|
-| `ImGui::TextV` | `0x225B7A0` | 文本绘制主入口 `TextV(fmt, va_list)` |
-| `ImGui::TextEx`（最终入口） | `0x225B350` | `TextV` 格式化后与 `TextUnformatted` 共用的最终文本入口 |
-| `TextEx` 薄包装 | `0x225B790` | `ImGui::TextUnformatted` 类，rcx=text, rdx=text_end |
-| `ImGui::InputText` | `0x22536E0` | label 在 rcx；6 参数（含回调/用户数据） |
-| `ImGui::RadioButton` | `0x2257170` | rcx=label, rdx=active |
-| `ImGui::BeginTabItem` | `0x224FF60` | rcx=label, rdx=p_open, r8d=flags |
-| 树节点可变参数包装 1 | `0x225B8A0` | rcx=str_id, rdx=fmt → `0x225C360` 格式化后进入 `TreeNodeBehavior` |
-| `ImGui::TreeNode(label)` 包装 | `0x225B8D0` | rcx=label → 取 ID 后跳 `0x225B960`（flags=0） |
-| 树节点可变参数包装 2 | `0x225B930` | 同上，转调 `0x225C420` |
-| `ImGui::TreeNodeBehavior`（树节点最终入口） | `0x225B960` | rcx=id, edx=flags, r8=label, r9=label_end；`TreeNode`/`TreeNodeEx`/`CollapsingHeader` 共用 |
-| `ImGui::Button` | `0x2250340` | thunk：`xor r8d,r8d; jmp 0x2250890`，rcx=label |
-| `ImGui::Checkbox` | `0x2250B60` | rcx=label |
-| `ImGui::Selectable` | `0x2258050` | rcx=label |
-| `ImGui::CollapsingHeader` | `0x2251380` | rcx=label |
-| `ImGui::Begin` | `0x2234B30` | rcx=窗口名 |
-| `ImFontAtlas::AddFontDefault` | `0x225EDB0` | 创建默认 ProggyClean 字体 |
-| `ImFontAtlas::AddFont` | `0x225EAF0` | 添加字体，参数 `(atlas, ImFontConfig*)` |
-| `GImGui` | `0x3505F50` | 全局 `ImGuiContext*` 指针槽 |
+| `ImGui::TextV` | `0x2261FC0` | 文本绘制主入口 `TextV(fmt, va_list)` |
+| `ImGui::TextEx`（最终入口） | `0x2261B70` | `TextV` 格式化后与 `TextUnformatted` 共用的最终文本入口 |
+| `TextEx` 薄包装 | `0x2261FB0` | `ImGui::TextUnformatted` 类，rcx=text, rdx=text_end；`jmp 0x2261B70` |
+| `ImGui::InputText` | `0x2259F00` | label 在 rcx；6 参数（含回调/用户数据） |
+| `ImGui::RadioButton` | `0x225D990` | rcx=label, rdx=active |
+| `ImGui::BeginTabItem` | `0x2256780` | rcx=label, rdx=p_open, r8d=flags |
+| 树节点可变参数包装 1 | `0x22620C0` | rcx=str_id, rdx=fmt → `0x2262B80` 格式化后进入 `TreeNodeBehavior` |
+| `ImGui::TreeNode(label)` 包装 | `0x22620F0` | rcx=label → 取 ID 后跳 `0x2262180`（flags=0） |
+| 树节点可变参数包装 2 | `0x2262150` | 同上，转调 `0x2262C40` |
+| `ImGui::TreeNodeBehavior`（树节点最终入口） | `0x2262180` | rcx=id, edx=flags, r8=label, r9=label_end；`TreeNode`/`TreeNodeEx`/`CollapsingHeader` 共用 |
+| `ImGui::Button` | `0x2256B60` | thunk：`xor r8d,r8d; jmp 0x22570B0`，rcx=label |
+| `ImGui::Checkbox` | `0x2257380` | rcx=label |
+| `ImGui::Selectable` | `0x225E870` | rcx=label |
+| `ImGui::CollapsingHeader` | `0x2257BA0` | rcx=label |
+| `ImGui::Begin` | `0x223B300` | rcx=窗口名 |
+| `ImFontAtlas::AddFontDefault` | `0x22655D0` | 创建默认 ProggyClean 字体 |
+| `ImFontAtlas::AddFont` | `0x2265310` | 添加字体，参数 `(atlas, ImFontConfig*)` |
+| `GImGui` | `0x3510480` | 全局 `ImGuiContext*` 指针槽（TEXTV/控件入口读取） |
+
+> 1.20.2.1/develop（56,600,184 字节）相对上一版：除 `ImGui::Begin` 平移 `+0x67D0` 外，其余 ImGui 文本/控件函数与 `AddFont`/`AddFontDefault` 均平移 `+0x6820`。
 
 hook 列表由 `tools/gen_hooks.py` 自动生成到 `src/hooks_gen.h`：
 
 ```python
 TARGETS = [
-    ('TEXTV',      0x225b7a0, ...),  # ImGui::TextV
-    ('TEXT_RAW',   0x225b790, ...),  # TextEx 薄包装
-    ('TEXT_EX',    0x225b350, ...),  # TextEx 最终入口
-    ('INPUTTEXT',  0x22536e0, ...),  # ImGui::InputText（6 参数）
-    ('RADIOBUTTON',0x2257170, ...),  # ImGui::RadioButton
-    ('TABITEM',    0x224ff60, ...),  # ImGui::BeginTabItem
-    ('TEXT_C1',    0x225b8a0, ...),
-    ('TEXT_C2',    0x225b930, ...),
-    ('TEXT_LBL',   0x225b8d0, ...),
-    ('BUTTON',     0x2250340, ...),
-    ('CHECKBOX',   0x2250b60, ...),
-    ('SELECTABLE', 0x2258050, ...),
-    ('COLLAPSE',   0x2251380, ...),
-    ('TREENODE',   0x225b960, ...),  # TreeNodeBehavior(id, flags, label, label_end)
-    ('BEGIN',      0x2234b30, ...),
-    ('FONTDEF',    0x225edb0, ...),
+    ('TEXTV',      0x2261fc0, ...),  # ImGui::TextV
+    ('TEXT_RAW',   0x2261fb0, ...),  # TextEx 薄包装
+    ('TEXT_EX',    0x2261b70, ...),  # TextEx 最终入口
+    ('INPUTTEXT',  0x2259f00, ...),  # ImGui::InputText（6 参数）
+    ('RADIOBUTTON',0x225d990, ...),  # ImGui::RadioButton
+    ('TABITEM',    0x2256780, ...),  # ImGui::BeginTabItem
+    ('TEXT_C1',    0x22620c0, ...),
+    ('TEXT_C2',    0x2262150, ...),
+    ('TEXT_LBL',   0x22620f0, ...),
+    ('BUTTON',     0x2256b60, ...),
+    ('CHECKBOX',   0x2257380, ...),
+    ('SELECTABLE', 0x225e870, ...),
+    ('COLLAPSE',   0x2257ba0, ...),
+    ('TREENODE',   0x2262180, ...),  # TreeNodeBehavior(id, flags, label, label_end)
+    ('BEGIN',      0x223b300, ...),
+    ('FONTDEF',    0x22655d0, ...),
 ]
 ```
 
@@ -91,10 +95,11 @@ TARGETS = [
 3. 在目标函数附近 `VirtualAlloc` 一块可执行内存：
    - 前 `0x40` 字节放入口跳板：`FF 25 00 00 00 00 <detour 绝对地址>`；
    - 后面放 trampoline：搬运的原序言字节（逐条修正重定位后的 RIP 位移）+ `FF 25` 跳回 `目标函数 + 搬运长度`；
-4. 把目标函数入口改为 `E9 rel32` + NOP 填充，`VirtualProtect` 改可写并 `FlushInstructionCache`；
-5. detour 调用 `trampoline` 执行原函数逻辑，最后返回其返回值。
+4. 写入前先用 `memcmp` 校验目标函数入口字节与生成的序言 `code` 完全一致；不一致直接返回失败并在日志打印 `FAIL`，避免换版本后旧 RVA 落到指令中间却误报 `OK`；
+5. 把目标函数入口改为 `E9 rel32` + NOP 填充，`VirtualProtect` 改可写并 `FlushInstructionCache`；
+6. detour 调用 `trampoline` 执行原函数逻辑，最后返回其返回值。
 
-> 踩坑：`gen_hooks.py` 生成重定位时 `end_rva` 必须是**函数内绝对 RVA**（如 `0x225b7ab`），不能写相对入口偏移（如 `0xb`），否则 trampoline 中 RIP 相对指令算出错误地址，`imgui show all` 第一次调用 `TextV` 就崩溃。该问题已修复。
+> 踩坑：`gen_hooks.py` 生成重定位时 `end_rva` 必须是**函数内绝对 RVA**（如 `0x2261fcb`），不能写相对入口偏移（如 `0xb`），否则 trampoline 中 RIP 相对指令算出错误地址，`imgui show all` 第一次调用 `TextV` 就崩溃。该问题已修复。
 
 ### 3.2 Detour 的文本替换
 
@@ -104,7 +109,7 @@ TARGETS = [
 - `RadioButton` / `BeginTabItem`：替换 rcx 的 label；
 - `TextUnformatted`（`TEXT_RAW`）：替换 rcx 指向文本，并将 `text_end`（rdx）清零避免旧指针长度截断；
 - 树节点相关包装（`TEXT_C1`/`TEXT_C2`/`TEXT_LBL`）：替换对应参数寄存器里的格式串/label 指针；
-- `TreeNodeBehavior`（`TREENODE`，`0x225B960`）：所有 `TreeNode` / `TreeNodeEx` / `CollapsingHeader` 绘制树节点标签的最终公共入口，参数为 `rcx=id, edx=flags, r8=label, r9=label_end`。ID 在进入该函数前已算好，detour 只替换 r8 的显示文本并把 r9 清零（翻译后重新按 NUL 求长度），因此不会改变 ImGui 折叠/选中状态 ID，也能覆盖 AI 定位、AI 战略根列表、战区模板分组等整列此前漏翻的树形列表；
+- `TreeNodeBehavior`（`TREENODE`，`0x2262180`）：所有 `TreeNode` / `TreeNodeEx` / `CollapsingHeader` 绘制树节点标签的最终公共入口，参数为 `rcx=id, edx=flags, r8=label, r9=label_end`。ID 在进入该函数前已算好，detour 只替换 r8 的显示文本并把 r9 清零（翻译后重新按 NUL 求长度），因此不会改变 ImGui 折叠/选中状态 ID，也能覆盖 AI 定位、AI 战略根列表、战区模板分组等整列此前漏翻的树形列表；
 - `Button` / `Checkbox` / `Selectable` / `CollapsingHeader` / `Begin`：替换 rcx 的 label/窗口名。
 
 替换函数 `tr()` / `tr_n()` 委托给 `src/loc_engine.c` 的 `loc_tr()` / `loc_tr_n()`：
@@ -227,13 +232,14 @@ zig cc -target x86_64-windows-gnu -shared -O2 -o hoi4_imgui_loc.dll src/hoi4_img
 `plugins\hoi4_imgui_loc.log`（每次启动覆盖）示例：
 
 ```text
-hoi4_imgui_loc start: base=0x7ff6eea70000 size=0x38a9000
+hoi4_imgui_loc start: base=0x7ff6eea70000 size=0x38b5000
 game loc: files=216 keys=131785 dir=C:\SteamLibrary\steamapps\common\Hearts of Iron IV\localisation\simp_chinese\
 ai theaters: aliases=28
 files: loc_entries=910 auto_keys=161002 dyn_keys=160 theater_aliases=28 game_loc_files=216 mod_loc_files=328 mod_loc_dirs=32 font=C:\Windows\Fonts\msyh.ttc size=19704352 font_size=18.0 font_index=0 full_cjk=1
-hook TEXTV      rva=0x225b7a0 -> OK
+hook TEXTV      rva=0x2261fc0 -> OK
 ...
-hook FONTDEF    rva=0x225edb0 -> OK
+hook BEGIN      rva=0x223b300 -> OK
+hook FONTDEF    rva=0x22655d0 -> OK
 init done
 AddFontDefault(pre) atlas=... add_custom_font -> ... (fonts 0->1, first=...) OK
 AddFontDefault(done) atlas=... fonts=2 first=...

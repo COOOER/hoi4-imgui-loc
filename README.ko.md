@@ -22,7 +22,7 @@
 
 - **비침투적 주입**: `hoi4.exe`를 수정하지 않고 게임의 모드 로딩 메커니즘에 의존하지 않습니다. `version.dll`이 `<게임 폴더>\plugins\*.dll`을 자동으로 로드합니다.
 - **텍스트 localization**: 원본 영어 문자열의 FNV1a-32 해시로 `hoi4_imgui_loc.yml`을 조회하고, 일치하면 그리기 텍스트 포인터를 교체합니다. `##ID` 접미사 유지를 지원하고 힙/스택의 동적 문자열도 지원합니다.
-- **컨트롤 및 동적 텍스트 확장**: 총 16개 Hook. `TextEx` 최종 텍스트 진입점, `InputText`, `RadioButton`, `BeginTabItem`, `TreeNodeBehavior`(`0x225B960`, `TreeNode`/`TreeNodeEx`/`CollapsingHeader` 라벨의 공통 진입점으로 AI 역할/전략 루트 목록/전장 템플릿 등 트리 목록을 처리) 추가. 동적 조각, 특성 수정 필드, 과학자 전문화, 훈련 define, 항공기 모델명도 규칙/표로 번역합니다.
+- **컨트롤 및 동적 텍스트 확장**: 총 16개 Hook. `TextEx` 최종 텍스트 진입점, `InputText`, `RadioButton`, `BeginTabItem`, `TreeNodeBehavior`(`0x2262180`, `TreeNode`/`TreeNodeEx`/`CollapsingHeader` 라벨의 공통 진입점으로 AI 역할/전략 루트 목록/전장 템플릿 등 트리 목록을 처리) 추가. 동적 조각, 특성 수정 필드, 과학자 전문화, 훈련 define, 항공기 모델명도 규칙/표로 번역합니다.
 - **게임/모드 localization 자동 로드**: 원본 `localisation\simp_chinese\*.yml` 외에 로컬 및 Steam 창작 마당 모드의 `localisation\simp_chinese\*.yml`을 자동 스캔(모드 항목이 원본을 덮어씀), `$변수$` 재귀 해석 및 HOI4 색상 코드 제거, `hoi4_imgui_dynamic.yml`(160개)로 누락 키 보완을 지원합니다.
 - **중국어 폰트 주입**: `ImFontAtlas::AddFontDefault`를 hook하여 기본 폰트 앞에 TTF/TTC/OTF 중국어 폰트를 주입해 ImGui 기본 폰트 `Fonts[0]`로 만듭니다. 게임 시작 중 여러 폰트 아틀라스가 생성되는 경우도 처리합니다.
 - **표준 HOI4 localization 형식**: `l_simp_chinese:` 헤더, UTF-8 BOM, LF 줄바꿈, ` IMG_<8자리 FNV1a 해시>:0 "텍스트"`.
@@ -136,8 +136,8 @@ python tools/gen_yml.py <hardcoded_strings.txt> release/plugins/hoi4_imgui_loc/h
 ## 알려진 제한
 
 - **버전 고정**: 모든 hook RVA와 `ImFontConfig`/`ImFontAtlas` 오프셋은 아래 `hoi4.exe`를 리버스 엔지니어링한 것입니다. 다른 게임 버전이나 체크섬은 다르며 실패하거나 크래시할 수 있습니다:
-  - PE32+ x64, MSVC 14.42, 56,556,664바이트
-  - SHA256: `1beb2a38fe2d747e5b7adb9b9648e350b0b851845dd228ffb87d2d2ac1b63a9f`
+  - PE32+ x64, MSVC 14.42, 56,600,184바이트
+  - SHA256: `d4584fdaf6593ca08696715c8fb773a87bde28727c92b6b7f796c9b01aab16fe`
 - **일부 텍스트는 여전히 영어**: 현재 `TextV`/`TextUnformatted`/`Button`/`Checkbox`/`Selectable`/`CollapsingHeader`/`Begin` 및 색상 텍스트 래퍼 함수를 커버합니다. 다른 위젯이나 `ImGui::Text("%s", ...)` 매개변수를 통해 전달되는 일부 동적 텍스트는 교체되지 않을 수 있으며, 나중에 hook이나 번역 항목을 추가할 수 있습니다.
 - **전체 CJK 오버헤드**: `full_cjk=1`은 약 2.1만 한자를 래스터화하므로 시작이 약간 느리고 VRAM 사용량이 조금 늘어납니다. `full_cjk=0`으로 설정하면 라틴/문장부호만 유지됩니다.
 - 버전 수정기(트레이너)나 다른 언어 exe에서는 동작을 보장하지 않습니다.
