@@ -499,9 +499,9 @@
  IMG_4062C6CA:0 "%s %s (%s %%) - %s (%s)" # 0x2abac70
  IMG_3467BCBC:0 "游戏信息调试界面" # 0x2abac88 Game Info debug UI
  IMG_A9158E79:0 "常规游戏信息" # 0x2abaca0
- IMG_2C09798D:0 " 基址=" # 0x2abacb4
+ IMG_2C09798D:0 " 基础值=" # 0x2abacb4
  IMG_F63DA056:0 " 路径= 未实现" # 0x2abacc0
- IMG_B049DFCD:0 "ai_will_do = " # 0x2abacd8
+ IMG_B049DFCD:0 "AI 意愿 = " # 0x2abacd8
  IMG_1553242E:0 "特质（预计算）" # 0x2abace8
  IMG_A3D6DB97:0 "军工组织信息" # 0x2abad00
  IMG_9E21DA1C:0 "组织" # 0x2abad28

@@ -29,6 +29,7 @@ TARGETS = [
     ('CHECKBOX',   0x2250b60, 'ImGui::Checkbox(label, bool*)'),
     ('SELECTABLE', 0x2258050, 'ImGui::Selectable(label, ...)'),
     ('COLLAPSE',   0x2251380, 'CollapsingHeader(label, flags)'),
+    ('TREENODE',   0x225b960, 'ImGui::TreeNodeBehavior(id, flags, label, label_end)'),
     ('BEGIN',      0x2234b30, 'ImGui::Begin(name, p_open, flags)'),
     ('FONTDEF',    0x225edb0, 'ImFontAtlas::AddFontDefault(cfg)'),
 ]

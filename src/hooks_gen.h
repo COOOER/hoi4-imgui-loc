@@ -64,6 +64,10 @@ static const HookReloc hk_selectable_reloc[] = { {0,0,0} };
 static const uint8_t hk_collapse_code[] = { 0x48, 0x89, 0x5C, 0x24, 0x08 };
 static const HookReloc hk_collapse_reloc[] = { {0,0,0} };
 
+/* TREENODE: RVA 0x225b960 ImGui::TreeNodeBehavior(id, flags, label, label_end) stolen=5 */
+static const uint8_t hk_treenode_code[] = { 0x4C, 0x89, 0x4C, 0x24, 0x20 };
+static const HookReloc hk_treenode_reloc[] = { {0,0,0} };
+
 /* BEGIN: RVA 0x2234b30 ImGui::Begin(name, p_open, flags) stolen=5 */
 static const uint8_t hk_begin_code[] = { 0x4C, 0x8B, 0xDC, 0x55, 0x53 };
 static const HookReloc hk_begin_reloc[] = { {0,0,0} };
@@ -87,6 +91,7 @@ typedef struct { const char* name; HookDef def; } HookEntry;
     X(CHECKBOX, 0x2250b60u, hk_checkbox_code, hk_checkbox_reloc) \
     X(SELECTABLE, 0x2258050u, hk_selectable_code, hk_selectable_reloc) \
     X(COLLAPSE, 0x2251380u, hk_collapse_code, hk_collapse_reloc) \
+    X(TREENODE, 0x225b960u, hk_treenode_code, hk_treenode_reloc) \
     X(BEGIN, 0x2234b30u, hk_begin_code, hk_begin_reloc) \
     X(FONTDEF, 0x225edb0u, hk_fontdef_code, hk_fontdef_reloc) \
 

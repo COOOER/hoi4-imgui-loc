@@ -21,11 +21,11 @@
 
 - **非侵入式注入**：不改 `hoi4.exe`，不依赖游戏 Mod 加载机制；由 `version.dll` 自动加载 `<游戏目录>\plugins\*.dll`。
 - **文本本地化**：按原英文串的 FNV1a-32 哈希查 `hoi4_imgui_loc.yml`，命中后替换绘制文本指针；支持 `##ID` 后缀保留、堆/栈动态字符串，并在 `TextV`/`TextUnformatted` 共用的最终文本入口统一处理格式化后的整串文本。
-- **动态文本与控件补全**：新增 `TextEx` 最终入口、`InputText`、`RadioButton`、`BeginTabItem` hook；补全国家 TAG、AI 战略键/定位键、顾问子类型、调试拼接字段（`Front`/`FrontId`/`Score`/`Demand`/`Supply` 等）的中文替换。
-- **直接读取原版本地化**：启动时读取 `<游戏目录>\localisation\simp_chinese\*.yml` 与 `common\ai_faction_theaters\ai_faction_theaters.txt`，科技、装备原型、舰船类型、国家 TAG、AI 阵营战区模板自动使用游戏原版中文名（支持 `$变量$` 递归解析）；原版缺失键由 `hoi4_imgui_dynamic.yml` 补译。
+- **动态文本与控件补全**：共 16 个 Hook，新增 `TextEx` 最终入口、`InputText`、`RadioButton`、`BeginTabItem` 与树节点最终入口 `TreeNodeBehavior`（`0x225B960`，统一拦截 `TreeNode`/`TreeNodeEx`/`CollapsingHeader` 的标签，AI 定位、AI 战略根列表、战区模板分组等树形列表随之中文化）；补全国家 TAG、AI 战略键/定位键、顾问子类型、特质修正字段、调试拼接字段（`Base=`、`Path=`、`Front`/`FrontId`/`Score`/`Demand`/`Supply` 等）的中文替换。
+- **自动读取游戏与模组本地化**：启动时读取 `<游戏目录>\localisation\simp_chinese\*.yml` 与 `common\ai_faction_theaters\ai_faction_theaters.txt`，并自动定位用户文档目录（支持被重定向的“我的文档”，如 `E:\AAN`）、扫描本地模组与 Steam 工坊模组的 `localisation\simp_chinese\*.yml`（递归子目录，模组译文优先覆盖原版），科技、装备原型、舰船类型、国家 TAG、模组决议、AI 阵营战区模板自动使用已有中文名（支持 `$变量$` 递归解析与 `§R` 等颜色码清理）；缺失键由 `hoi4_imgui_dynamic.yml` 补译（含 AI 装备历史飞机型号名）。
 - **中文字体注入**：hook `ImFontAtlas::AddFontDefault`，在默认字体之前注入 TTF/TTC/OTF 中文字体，使其成为 ImGui 默认字体 `Fonts[0]`；兼容游戏启动期间创建多个字体图集的情况。
 - **标准 HOI4 本地化格式**：`l_simp_chinese:` 头、UTF-8 带 BOM、LF 换行，` IMG_<8位FNV1a哈希>:0 "文本"`。
-- **可配置**：字号、TTC 序号、全量 CJK 字形范围、自定义字体路径、是否读取原版本地化均在 `hoi4_imgui_loc.ini` 中配置。
+- **可配置**：字号、TTC 序号、全量 CJK 字形范围、自定义字体路径、是否读取原版/模组本地化均在 `hoi4_imgui_loc.ini` 中配置。
 - **诊断日志**：`plugins\hoi4_imgui_loc.log` 记录每个 hook 是否安装成功、yml 条目数、字体路径、各图集字体注入结果。
 
 ## 目录结构
@@ -54,7 +54,7 @@ hoi4-imgui-loc/
       ├─ hoi4_imgui_loc.ini     配置文件
       └─ hoi4_imgui_loc/
          ├─ hoi4_imgui_loc.yml          IMG_ 哈希中文本地化词典（910 条）
-         └─ hoi4_imgui_dynamic.yml      AI 战略/定位/顾问等显式键值表（107 条）
+         └─ hoi4_imgui_dynamic.yml      AI 战略/定位/顾问/修饰符/装备型号等显式键值表（160 条）
 ```
 
 ## 安装
@@ -97,7 +97,7 @@ font_index=0
 full_cjk=1
 ; 可选：自定义字体路径（相对 plugins 目录或绝对路径）
 ; font_path=hoi4_imgui_loc\font.ttf
-; 1=读取游戏原版本地化（科技/装备/舰种/国家名/战区模板，默认 1）
+; 1=读取原版与已安装模组的 simp_chinese 本地化（科技/装备/舰种/国家名/战区模板/决议，默认 1）
 use_game_loc=1
 ```
 
@@ -120,12 +120,15 @@ l_simp_chinese:
 - 带下划线 / `GFX_` / 全大写的条目多为内部 ID，通常不显示，可忽略。
 - 若两个不同的英文原文译成同一段中文，可能造成 ImGui 控件 ID 冲突（勾选框联动等），可在译文后加 `##唯一id`；插件会只翻译 `##` 前部分并保留后缀。
 
-`hoi4_imgui_dynamic.yml` 使用普通 `key:0 "译文"`（或 `key: "译文"`）格式，供原版无本地化的内部键使用：
+`hoi4_imgui_dynamic.yml` 使用普通 `key:0 "译文"`（或 `key: "译文"`）格式，供原版无本地化的内部键使用（键名可包含空格，例如飞机型号名）：
 
-- 45 个 AI 战略键（`conquer`、`antagonize` 等）；
-- 46 个 AI 定位键（`naval_capital_bb`、`land_medium_tank` 等）；
+- 65 个 AI 战略键（`conquer`、`antagonize`、`recruit_scientist` 等）；
+- 50 个 AI 定位键（`naval_capital_bb`、`land_modern_tank_aa` 等）；
 - 顾问子类型（`political_advisor`、`army_chief`、`high_command` 等）；
-- 原版中文 yml 缺失/旧拼写的科技键（`photo_reconnaissance` 等 5 个）。
+- 8 个特质修正字段（`defense`、`soft_attack`、`armor_value` 等）、科学家专长兜底（`specialization_nuclear`/`naval`/`air`）；
+- 原版/模组中文缺失的科技键（`photo_reconnaissance`、`mechanised_infantry2`、`improved_ship_hull_heavy` 等 7 个）；
+- 模组历史飞机型号名（`Hawker Fury`、`Gloster Gladiator A`、`Bristol Blenheim` 等 13 条，含 A/B/C 改型后缀）；
+- 其他动态键兜底（`Theaters`、`AI Weights`、`YYI_refresh_huopao_design`）。
 
 ## 从源码编译
 
@@ -133,7 +136,7 @@ l_simp_chinese:
 
 ```bash
 pip install ziglang
-zig cc -target x86_64-windows-gnu -shared -O2 -o hoi4_imgui_loc.dll src/hoi4_imgui_loc.c src/loc_engine.c
+zig cc -target x86_64-windows-gnu -shared -O2 -o hoi4_imgui_loc.dll src/hoi4_imgui_loc.c src/loc_engine.c -lshell32
 ```
 
 `src/hooks_gen.h` 已随仓库提供；如需从 `hoi4.exe` 重新生成（需要 `pip install capstone`）：
@@ -148,7 +151,8 @@ python tools/gen_yml.py <hardcoded_strings.txt> release/plugins/hoi4_imgui_loc/h
 - **版本绑定**：所有 hook RVA、`ImFontConfig`/`ImFontAtlas` 偏移均按以下 `hoi4.exe` 逆向得到，其他游戏版本/校验和不同会失效甚至崩溃：
   - PE32+ x64，MSVC 14.42，56,556,664 字节
   - SHA256：`1beb2a38fe2d747e5b7adb9b9648e350b0b851845dd228ffb87d2d2ac1b63a9f`
-- **个别文本仍可能为英文**：已覆盖 `TextV`/`TextUnformatted`/`TextEx` 最终文本、`InputText`、`RadioButton`、`BeginTabItem`、`Button`/`Checkbox`/`Selectable`/`CollapsingHeader`/`Begin` 及彩色文本包装函数，并对常见动态拼接串做规则翻译；未在截图中出现的其他控件或新版本新增字符串仍可能需要继续补规则/映射。
+- **个别文本仍可能为英文**：已覆盖 `TextV`/`TextUnformatted`/`TextEx` 最终文本、`InputText`、`RadioButton`、`BeginTabItem`、`TreeNodeBehavior`、`Button`/`Checkbox`/`Selectable`/`CollapsingHeader`/`Begin` 及树节点包装函数，并对常见动态拼接串做规则翻译；未在截图中出现的其他控件或新版本新增字符串仍可能需要继续补规则/映射。
+- **调试 ID 保留原样**：人物姓名、单位编制内部 ID（`FrontId` 前/`ya` 后）、括号内调试 ID 及补给浮窗的 `Node #95 (N)` 等调试节点编号按既有约定不翻译；训练门槛 define 标识符（`STOP_TRAINING_*`、`DEPLOY_MIN_*` 等）已映射为中文说明。
 - **全量 CJK 开销**：`full_cjk=1` 会栅格化约 2.1 万汉字，启动稍慢、显存占用略高；可改 `full_cjk=0` 仅保留拉丁/标点。
 - 打了版本修改器或使用其他语言 exe 不保证可用。
 - 日志 `plugins\hoi4_imgui_loc.log` 每次启动覆盖写入，排查问题时请保留最新日志。

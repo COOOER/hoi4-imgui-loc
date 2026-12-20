@@ -22,6 +22,8 @@
 
 - **非侵入的な注入**：`hoi4.exe` を改変せず、ゲームの Mod 読み込み機構にも依存しません。`version.dll` が `<ゲームフォルダ>\plugins\*.dll` を自動読み込みします。
 - **テキストローカライズ**：元の英語文字列の FNV1a-32 ハッシュで `hoi4_imgui_loc.yml` を検索し、一致したら描画テキストポインタを置き換えます。`##ID` サフィックスの保持に対応し、ヒープ/スタック上の動的文字列もサポートします。
+- **コントロールと動的テキストの補完**：全 16 個の hook。`TextEx` 最終テキスト入口、`InputText`、`RadioButton`、`BeginTabItem`、および `TreeNodeBehavior`（`0x225B960`、`TreeNode`/`TreeNodeEx`/`CollapsingHeader` の共通入口で AI 定位・AI 戦略ルートリスト・戦域テンプレート群などのツリー表示を網羅）を追加。動的断片、特性補正フィールド、科学者専門分野、訓練閾値 define、航空機型番名もルール/表で翻訳します。
+- **ゲーム/Mod ローカライズの自動読み込み**：原版 `localisation\simp_chinese\*.yml` に加え、ローカルおよび Steam ワークショップ Mod の `localisation\simp_chinese\*.yml` を自動走査（Mod 译文が原版を上書き）。`$変数$` の再帰解決、HOI4 色コードの除去、`hoi4_imgui_dynamic.yml`（160 条）による不足キー補完に対応します。
 - **中国語フォント注入**：`ImFontAtlas::AddFontDefault` を hook し、デフォルトフォントの前に TTF/TTC/OTF 中国語フォントを注入して ImGui のデフォルトフォント `Fonts[0]` にします。ゲーム起動中に複数のフォントアトラスが作成されるケースにも対応します。
 - **標準 HOI4 ローカライズ形式**：`l_simp_chinese:` ヘッダ、UTF-8 BOM 付き、LF 改行、` IMG_<8桁FNV1aハッシュ>:0 "テキスト"`。
 - **設定可能**：フォントサイズ、TTC インデックス、全 CJK 字形範囲、カスタムフォントパスはすべて `hoi4_imgui_loc.ini` で設定できます。
@@ -51,7 +53,8 @@ hoi4-imgui-loc/
       ├─ hoi4_imgui_loc.dll     ビルド済みプラグイン
       ├─ hoi4_imgui_loc.ini     設定ファイル
       └─ hoi4_imgui_loc/
-         └─ hoi4_imgui_loc.yml  中国語ローカライズファイル（表示されるテキストの大半を事前翻訳済み）
+         ├─ hoi4_imgui_loc.yml          IMG_ ハッシュ辞書（910 条）
+         └─ hoi4_imgui_dynamic.yml      明示キー表（160 条）
 ```
 
 ## インストール
@@ -120,7 +123,7 @@ l_simp_chinese:
 
 ```bash
 pip install ziglang
-zig cc -target x86_64-windows-gnu -shared -O2 -o hoi4_imgui_loc.dll src/hoi4_imgui_loc.c
+zig cc -target x86_64-windows-gnu -shared -O2 -o hoi4_imgui_loc.dll src/hoi4_imgui_loc.c src/loc_engine.c -lshell32
 ```
 
 `src/hooks_gen.h` はリポジトリに同梱されています。`hoi4.exe` から再生成する場合（`pip install capstone` が必要）：

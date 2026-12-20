@@ -21,6 +21,7 @@
  */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <shlobj.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,11 +37,15 @@ static wchar_t   g_dll_dir[MAX_PATH]; /* 插件所在目录（含结尾反斜杠
 
 /* ===================== 本地化引擎 ===================== */
 static LocEngine g_eng = {0};
-static int g_use_game_loc = 1;        /* 1=读取原版 simp_chinese 本地化 */
+static int g_use_game_loc = 1;        /* 1=读取原版+模组 simp_chinese 本地化 */
 static int g_game_loc_files = 0;
 static int g_game_loc_keys = 0;
+static int g_mod_loc_files = 0;
+static int g_mod_loc_dirs = 0;
 static int g_theater_aliases = 0;
 static wchar_t g_game_dir[MAX_PATH] = {0};
+static wchar_t g_scanned_dirs[128][768];
+static int g_scanned_dir_count = 0;
 
 /* ===================== 配置 / 字体状态 ===================== */
 static float   g_font_size = 18.0f;
@@ -215,47 +220,370 @@ static void derive_game_dir(void)
     if (len > 0) g_game_dir[len] = 0;
 }
 
-/* 读取原版 simp_chinese 目录中的 yml（UTF-8 BOM，key:0 "值" 格式） */
+/* ===================== 本地化：原版 + 模组 simp_chinese 扫描 ===================== */
+static void wcopy(wchar_t* dst, size_t cap, const wchar_t* src)
+{
+    size_t i = 0;
+    if (!dst || cap == 0) return;
+    if (src) { while (src[i] && i + 1 < cap) { dst[i] = src[i]; i++; } }
+    dst[i] = 0;
+}
+static void wcat(wchar_t* dst, size_t cap, const wchar_t* src)
+{
+    size_t n;
+    if (!dst || !src || cap == 0) return;
+    n = (size_t)lstrlenW(dst);
+    while (*src && n + 1 < cap) dst[n++] = *src++;
+    dst[n] = 0;
+}
+static int dir_mark_seen(const wchar_t* dir)
+{
+    wchar_t norm[768];
+    size_t i, n = 0;
+    for (i = 0; dir && dir[i] && n + 1 < 768; i++) {
+        wchar_t c = dir[i];
+        if (c == L'/') c = L'\\';
+        norm[n++] = c;
+    }
+    norm[n] = 0;
+    while (n > 0 && norm[n - 1] == L'\\') norm[--n] = 0;
+    for (i = 0; i < (size_t)g_scanned_dir_count; i++) {
+        if (_wcsicmp(g_scanned_dirs[i], norm) == 0) return 1;
+    }
+    if (g_scanned_dir_count < 128) {
+        wcopy(g_scanned_dirs[g_scanned_dir_count], 768, norm);
+        g_scanned_dir_count++;
+    }
+    return 0;
+}
+
+/* 递归扫描目录下所有 *.yml；overwrite=1 供模组覆盖原版/旧模组条目 */
+static void scan_yml_tree(const wchar_t* dir, int depth, int overwrite, int* file_counter)
+{
+    wchar_t base[1024], pat[1024], fp[1024];
+    WIN32_FIND_DATAW fd;
+    HANDLE fh;
+    if (!dir || depth > 4) return;
+    wcopy(base, 1024, dir);
+    if (base[0] && base[lstrlenW(base) - 1] != L'\\') wcat(base, 1024, L"\\");
+    wcopy(pat, 1024, base);
+    wcat(pat, 1024, L"*.yml");
+    fh = FindFirstFileW(pat, &fd);
+    if (fh != INVALID_HANDLE_VALUE) {
+        do {
+            if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+                wcopy(fp, 1024, base);
+                wcat(fp, 1024, fd.cFileName);
+                size_t sz = 0;
+                char* b = read_file_w(fp, &sz);
+                if (b) {
+                    loc_parse_kv_yml(g_eng.auto_map, b, sz, overwrite);
+                    if (file_counter) (*file_counter)++;
+                    free(b);
+                }
+            }
+        } while (FindNextFileW(fh, &fd));
+        FindClose(fh);
+    }
+    if (depth < 4) {
+        wcopy(pat, 1024, base);
+        wcat(pat, 1024, L"*");
+        fh = FindFirstFileW(pat, &fd);
+        if (fh != INVALID_HANDLE_VALUE) {
+            do {
+                if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
+                    lstrcmpW(fd.cFileName, L".") != 0 && lstrcmpW(fd.cFileName, L"..") != 0) {
+                    wcopy(fp, 1024, base);
+                    wcat(fp, 1024, fd.cFileName);
+                    wcat(fp, 1024, L"\\");
+                    scan_yml_tree(fp, depth + 1, overwrite, file_counter);
+                }
+            } while (FindNextFileW(fh, &fd));
+            FindClose(fh);
+        }
+    }
+}
+
+/* 检查一个模组根目录下的 localisation\simp_chinese，并递归读取其 yml 子目录 */
+static void scan_mod_entry(const wchar_t* mod_path)
+{
+    wchar_t loc[1024];
+    DWORD attr;
+    if (!mod_path || !*mod_path) return;
+    wcopy(loc, 1024, mod_path);
+    while (lstrlenW(loc) > 0 && (loc[lstrlenW(loc) - 1] == L'\\' || loc[lstrlenW(loc) - 1] == L'/')) {
+        loc[lstrlenW(loc) - 1] = 0;
+    }
+    wcat(loc, 1024, L"\\localisation\\simp_chinese\\");
+    attr = GetFileAttributesW(loc);
+    if (attr == INVALID_FILE_ATTRIBUTES || !(attr & FILE_ATTRIBUTE_DIRECTORY)) return;
+    if (dir_mark_seen(loc)) return;
+    g_mod_loc_dirs++;
+    {
+        char d8[2048];
+        wpath_to_utf8(loc, d8, sizeof(d8));
+        logmsg("mod loc dir: %s", d8);
+    }
+    scan_yml_tree(loc, 0, 1, &g_mod_loc_files);
+}
+
+/* 从 .mod 描述符里取 path="..." */
+static int mod_desc_path(const char* buf, wchar_t* out, int cap)
+{
+    const char* p = buf;
+    if (!buf || !out || cap <= 0) return 0;
+    while (*p) {
+        const char* le = p;
+        const char* q;
+        while (*le && *le != '\n' && *le != '\r') le++;
+        q = p;
+        while (q < le && (*q == ' ' || *q == '\t')) q++;
+        if (le - q >= 4 && strncmp(q, "path", 4) == 0 &&
+            (q[4] == ' ' || q[4] == '\t' || q[4] == '=')) {
+            const char* eq = q + 4;
+            while (eq < le && *eq != '=') eq++;
+            if (eq < le) {
+                const char* s;
+                const char* e;
+                int n, m, i;
+                wchar_t w[768];
+                eq++;
+                while (eq < le && (*eq == ' ' || *eq == '\t')) eq++;
+                s = eq;
+                if (s < le && *s == '"') {
+                    s++;
+                    e = s;
+                    while (e < le && *e != '"') e++;
+                } else {
+                    e = s;
+                    while (e < le && *e != ' ' && *e != '\t' && *e != '#' && *e != '\r') e++;
+                }
+                n = (int)(e - s);
+                if (n > 0 && n < 700) {
+                    m = MultiByteToWideChar(CP_UTF8, 0, s, n, w, 767);
+                    if (m > 0) {
+                        w[m] = 0;
+                        for (i = 0; i < m; i++) if (w[i] == L'/') w[i] = L'\\';
+                        wcopy(out, (size_t)cap, w);
+                        return 1;
+                    }
+                }
+            }
+        }
+        p = le;
+        while (*p == '\r' || *p == '\n') p++;
+    }
+    return 0;
+}
+
+static void resolve_mod_path(const wchar_t* raw, const wchar_t* mod_root, wchar_t* out, int cap)
+{
+    wchar_t parent[1024];
+    const wchar_t* rel = raw;
+    int abs_path = (raw[0] && raw[1] == L':') ||
+                   (raw[0] == L'\\' && raw[1] == L'\\') || raw[0] == L'\\';
+    if (abs_path) { wcopy(out, (size_t)cap, raw); return; }
+    if ((rel[0] == L'm' || rel[0] == L'M') && (rel[1] == L'o' || rel[1] == L'O') &&
+        (rel[2] == L'd' || rel[2] == L'D') && rel[3] == L'\\') rel += 4;
+    wcopy(parent, 1024, mod_root);
+    while (lstrlenW(parent) > 0 && (parent[lstrlenW(parent) - 1] == L'\\' || parent[lstrlenW(parent) - 1] == L'/')) {
+        parent[lstrlenW(parent) - 1] = 0;
+    }
+    {
+        int n = (int)lstrlenW(parent);
+        while (n > 0 && parent[n - 1] != L'\\' && parent[n - 1] != L'/') n--;
+        parent[n] = 0; /* 保留父目录结尾反斜杠 */
+    }
+    wcopy(out, (size_t)cap, parent);
+    wcat(out, (size_t)cap, rel);
+}
+
+/* 扫描一个 mod 根目录：直接子文件夹 + *.mod 描述符里的 path */
+static void scan_mod_root(const wchar_t* mod_root)
+{
+    wchar_t base[1024], pat[1024];
+    DWORD attr;
+    WIN32_FIND_DATAW fd;
+    HANDLE fh;
+    if (!mod_root || !*mod_root) return;
+    attr = GetFileAttributesW(mod_root);
+    if (attr == INVALID_FILE_ATTRIBUTES || !(attr & FILE_ATTRIBUTE_DIRECTORY)) return;
+    wcopy(base, 1024, mod_root);
+    if (base[0] && base[lstrlenW(base) - 1] != L'\\') wcat(base, 1024, L"\\");
+
+    wcopy(pat, 1024, base);
+    wcat(pat, 1024, L"*");
+    fh = FindFirstFileW(pat, &fd);
+    if (fh != INVALID_HANDLE_VALUE) {
+        do {
+            if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
+                lstrcmpW(fd.cFileName, L".") != 0 && lstrcmpW(fd.cFileName, L"..") != 0) {
+                wchar_t child[1024];
+                wcopy(child, 1024, base);
+                wcat(child, 1024, fd.cFileName);
+                scan_mod_entry(child);
+            }
+        } while (FindNextFileW(fh, &fd));
+        FindClose(fh);
+    }
+
+    wcopy(pat, 1024, base);
+    wcat(pat, 1024, L"*.mod");
+    fh = FindFirstFileW(pat, &fd);
+    if (fh != INVALID_HANDLE_VALUE) {
+        do {
+            if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
+                wchar_t fp[1024];
+                size_t sz = 0;
+                char* b;
+                wcopy(fp, 1024, base);
+                wcat(fp, 1024, fd.cFileName);
+                b = read_file_w(fp, &sz);
+                if (b) {
+                    wchar_t raw[768], resolved[1024];
+                    if (mod_desc_path(b, raw, 768)) {
+                        resolve_mod_path(raw, base, resolved, 1024);
+                        scan_mod_entry(resolved);
+                    }
+                    free(b);
+                }
+            }
+        } while (FindNextFileW(fh, &fd));
+        FindClose(fh);
+    }
+}
+
+static int get_documents_dir(wchar_t* out, int cap)
+{
+    if (SHGetFolderPathW(NULL, CSIDL_PERSONAL, NULL, SHGFP_TYPE_CURRENT, out) == S_OK) {
+        out[cap - 1] = 0;
+        return 1;
+    }
+    {
+        DWORD n = GetEnvironmentVariableW(L"USERPROFILE", out, (DWORD)cap);
+        if (n > 0 && n < (DWORD)cap) {
+            wcat(out, (size_t)cap, L"\\Documents");
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Steam 创意工坊：<steamapps>\workshop\content\394360\*\localisation\simp_chinese */
+static void scan_workshop_root(const wchar_t* game_dir)
+{
+    size_t glen, i, found = 0;
+    wchar_t root[1024], pat[1024];
+    WIN32_FIND_DATAW fd;
+    HANDLE fh;
+    if (!game_dir) return;
+    glen = (size_t)lstrlenW(game_dir);
+    for (i = 0; i + 8 <= glen; i++) {
+        wchar_t c = game_dir[i];
+        if ((c == L'\\' || c == L'/') &&
+            (game_dir[i+1] == L'c' || game_dir[i+1] == L'C') &&
+            (game_dir[i+2] == L'o' || game_dir[i+2] == L'O') &&
+            (game_dir[i+3] == L'm' || game_dir[i+3] == L'M') &&
+            (game_dir[i+4] == L'm' || game_dir[i+4] == L'M') &&
+            (game_dir[i+5] == L'o' || game_dir[i+5] == L'O') &&
+            (game_dir[i+6] == L'n' || game_dir[i+6] == L'N') &&
+            (game_dir[i+7] == L'\\' || game_dir[i+7] == L'/')) {
+            found = i;
+            break;
+        }
+    }
+    if (!found) return;
+    wcopy(root, 1024, L"");
+    {
+        size_t n = found;
+        if (n >= 1024) n = 1023;
+        {
+            size_t k;
+            for (k = 0; k < n; k++) root[k] = game_dir[k];
+            root[n] = 0;
+        }
+    }
+    wcat(root, 1024, L"\\workshop\\content\\394360");
+    {
+        DWORD attr = GetFileAttributesW(root);
+        if (attr == INVALID_FILE_ATTRIBUTES || !(attr & FILE_ATTRIBUTE_DIRECTORY)) return;
+    }
+    wcopy(pat, 1024, root);
+    wcat(pat, 1024, L"\\*");
+    fh = FindFirstFileW(pat, &fd);
+    if (fh != INVALID_HANDLE_VALUE) {
+        do {
+            if ((fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) &&
+                lstrcmpW(fd.cFileName, L".") != 0 && lstrcmpW(fd.cFileName, L"..") != 0) {
+                wchar_t child[1024];
+                wcopy(child, 1024, root);
+                wcat(child, 1024, L"\\");
+                wcat(child, 1024, fd.cFileName);
+                scan_mod_entry(child);
+            }
+        } while (FindNextFileW(fh, &fd));
+        FindClose(fh);
+    }
+}
+
+/* 读取原版 + 模组 simp_chinese 目录中的 yml（UTF-8 BOM，key:0 "值" 格式） */
 static void load_game_loc(void)
 {
+    wchar_t dir[1024];
+    DWORD attr;
     if (!g_use_game_loc) {
         logmsg("game loc: disabled by ini");
         return;
     }
-    wchar_t dir[MAX_PATH], pat[MAX_PATH];
-    lstrcpyW(dir, g_game_dir);
-    lstrcatW(dir, L"localisation\\simp_chinese\\");
-    lstrcpyW(pat, dir);
-    lstrcatW(pat, L"*.yml");
-    WIN32_FIND_DATAW fd;
-    HANDLE fh = FindFirstFileW(pat, &fd);
-    if (fh == INVALID_HANDLE_VALUE) {
-        char d8[MAX_PATH * 3];
+    wcopy(dir, 1024, g_game_dir);
+    wcat(dir, 1024, L"localisation\\simp_chinese\\");
+    attr = GetFileAttributesW(dir);
+    if (attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY)) {
+        scan_yml_tree(dir, 0, 0, &g_game_loc_files);
+    } else {
+        char d8[2048];
         wpath_to_utf8(dir, d8, sizeof(d8));
         logmsg("game loc: dir not found: %s", d8);
-        return;
     }
-    do {
-        if (!(fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)) {
-            wchar_t fp[MAX_PATH];
-            lstrcpyW(fp, dir);
-            lstrcatW(fp, fd.cFileName);
-            size_t sz = 0;
-            char* b = read_file_w(fp, &sz);
-            if (b) {
-                loc_parse_kv_yml(g_eng.auto_map, b, sz, 0);
-                g_game_loc_files++;
-                free(b);
-            }
-        }
-    } while (FindNextFileW(fh, &fd));
-    FindClose(fh);
     g_game_loc_keys = loc_map_count(g_eng.auto_map);
     {
-        char d8[MAX_PATH * 3];
+        char d8[2048];
         wpath_to_utf8(dir, d8, sizeof(d8));
-        logmsg("game loc: files=%d keys=%d dir=%s", g_game_loc_files, g_game_loc_keys, d8);
+        logmsg("game loc: vanilla files=%d keys=%d dir=%s", g_game_loc_files, g_game_loc_keys, d8);
     }
+
+    /* 用户文档目录下的本地模组（Documents 可能被重定向到其他盘，必须走 Shell API） */
+    {
+        wchar_t docs[MAX_PATH];
+        if (get_documents_dir(docs, MAX_PATH)) {
+            wchar_t moddir[1024];
+            wcopy(moddir, 1024, docs);
+            wcat(moddir, 1024, L"\\Paradox Interactive\\Hearts of Iron IV\\mod");
+            if (GetFileAttributesW(moddir) != INVALID_FILE_ATTRIBUTES) {
+                char d8[2048];
+                wpath_to_utf8(moddir, d8, sizeof(d8));
+                logmsg("mod loc: scanning user mod dir %s", d8);
+                scan_mod_root(moddir);
+            } else {
+                char d8[2048];
+                wpath_to_utf8(moddir, d8, sizeof(d8));
+                logmsg("mod loc: user mod dir not found: %s", d8);
+            }
+        }
+    }
+    /* 游戏根目录下的 mod/（部分整合包/便携版） */
+    {
+        wchar_t gmod[1024];
+        wcopy(gmod, 1024, g_game_dir);
+        wcat(gmod, 1024, L"mod");
+        if (GetFileAttributesW(gmod) != INVALID_FILE_ATTRIBUTES) scan_mod_root(gmod);
+    }
+    /* Steam 工坊目录 */
+    scan_workshop_root(g_game_dir);
+
+    g_game_loc_keys = loc_map_count(g_eng.auto_map);
+    logmsg("game loc: total files=%d mod_files=%d mod_dirs=%d keys=%d",
+           g_game_loc_files + g_mod_loc_files, g_mod_loc_files, g_mod_loc_dirs, g_game_loc_keys);
 }
 
 /* 读取 common\ai_faction_theaters\ai_faction_theaters.txt，把战区模板键映射到原版战区中文名 */
@@ -282,7 +610,7 @@ static void load_ai_theater_aliases(void)
 static void init_loc_engine(void)
 {
     if (!g_eng.img_map) g_eng.img_map = loc_map_create(4096, 1);
-    if (!g_eng.auto_map) g_eng.auto_map = loc_map_create(1u << 19, 0);
+    if (!g_eng.auto_map) g_eng.auto_map = loc_map_create(1u << 20, 0);
     if (!g_eng.dyn_map) g_eng.dyn_map = loc_map_create(2048, 0);
     derive_game_dir();
     load_plugin_yml_files();
@@ -479,6 +807,17 @@ static uint64_t det_text_ex(uint64_t a, uint64_t b, uint64_t c, uint64_t d)
     if ((uint64_t)(uintptr_t)t != a) b = 0; /* 翻译后重新按 NUL 计算结尾 */
     return call_t(HK_TEXT_EX, (uint64_t)(uintptr_t)t, b, c, d);
 }
+static uint64_t det_treenode(uint64_t a, uint64_t b, uint64_t c, uint64_t d)
+{
+    /* ImGui::TreeNodeBehavior(id, flags, label, label_end)：所有 TreeNode/TreeNodeEx/
+       CollapsingHeader 绘制树节点标签的最终公共入口。ID 已在进入前算好，这里只替换
+       显示文本，不改变 ImGui 状态 ID；翻译后须清空 label_end 防止指向旧串。 */
+    size_t len = 0;
+    if (d > c && (uint64_t)(d - c) < 2047) len = (size_t)(d - c);
+    const char* t = tr_n((const char*)(uintptr_t)c, len);
+    if ((uint64_t)(uintptr_t)t != c) d = 0;
+    return call_t(HK_TREENODE, a, b, (uint64_t)(uintptr_t)t, d);
+}
 static uint64_t det_inputtext(uint64_t a, uint64_t b, uint64_t c, uint64_t d, uint64_t e, uint64_t f)
 {
     /* ImGui::InputText(label, buf, size, flags, callback, user_data) */
@@ -615,6 +954,7 @@ static void install_all_hooks(void)
     detour_table[HK_INPUTTEXT]  = (void*)det_inputtext;
     detour_table[HK_RADIOBUTTON]= (void*)det_radiobutton;
     detour_table[HK_TABITEM]    = (void*)det_tabitem;
+    detour_table[HK_TREENODE]   = (void*)det_treenode;
     detour_table[HK_FONTDEF]    = (void*)det_fontdef;
 
     uint32_t rva; const uint8_t* code; uint32_t clen; const HookReloc* rel; uint32_t rcnt;
@@ -668,9 +1008,9 @@ BOOL WINAPI DllMain(HINSTANCE hinst, DWORD reason, LPVOID reserved)
         {
             char fpath[520]; fpath[0] = 0;
             if (g_font_file[0]) WideCharToMultiByte(CP_ACP, 0, g_font_file, -1, fpath, sizeof(fpath), NULL, NULL);
-            logmsg("files: loc_entries=%d auto_keys=%d dyn_keys=%d theater_aliases=%d game_loc_files=%d font=%s size=%u font_size=%.1f font_index=%d full_cjk=%d",
+            logmsg("files: loc_entries=%d auto_keys=%d dyn_keys=%d theater_aliases=%d game_loc_files=%d mod_loc_files=%d mod_loc_dirs=%d font=%s size=%u font_size=%.1f font_index=%d full_cjk=%d",
                    loc_map_count(g_eng.img_map), loc_map_count(g_eng.auto_map), loc_map_count(g_eng.dyn_map),
-                   g_theater_aliases, g_game_loc_files, fpath[0] ? fpath : "(none)",
+                   g_theater_aliases, g_game_loc_files, g_mod_loc_files, g_mod_loc_dirs, fpath[0] ? fpath : "(none)",
                    (unsigned)g_ttf_size, g_font_size, g_font_index, g_full_cjk);
         }
         install_all_hooks();    /* 安装 ImGui 文本/控件/字体 Hook */

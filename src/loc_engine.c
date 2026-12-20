@@ -283,7 +283,8 @@ int loc_parse_kv_yml(LocMap* m, const char* buf, size_t len, int overwrite) {
                     int ok = 1;
                     for (i = 0; i < klen; i++) {
                         unsigned char ch = (unsigned char)k[i];
-                        if (ch == ' ' || ch == '\t' || ch == '"' || ch < 0x20) { ok = 0; break; }
+                        /* 允许键名包含空格（动态表里的飞机型号如 "Hawker Fury"），仅排除控制字符和引号 */
+                        if (ch == '\t' || ch == '"' || ch < 0x20) { ok = 0; break; }
                     }
                     if (ok) {
                         memcpy(key, k, klen);
@@ -333,6 +334,11 @@ static int resolve_auto_raw(LocMap* auto_map, const char* raw, char* out, size_t
     out[0] = 0;
     if (!raw) return 0;
     while (*p) {
+        /* 去掉 HOI4 颜色/格式控制码：§R、§! 等（UTF-8 为 C2 A7 + 单字节控制符） */
+        if ((unsigned char)p[0] == 0xC2 && (unsigned char)p[1] == 0xA7 && p[2]) {
+            p += 3;
+            continue;
+        }
         if (*p == '$' && depth < 7) {
             const char* q = p + 1;
             while (*q && (isalnum((unsigned char)*q) || *q == '_' || *q == '.' || *q == '-')) q++;
@@ -359,6 +365,33 @@ static int resolve_auto_raw(LocMap* auto_map, const char* raw, char* out, size_t
 }
 
 void loc_add_fallback_aliases(LocMap* auto_map) {
+    static const char* const k_regions[][2] = {
+        { "western_europe", "西欧" },
+        { "eastern_europe", "东欧" },
+        { "barbarossa_north", "巴巴罗萨北部" },
+        { "barbarossa_center", "巴巴罗萨中部" },
+        { "barbarossa_south", "巴巴罗萨南部" },
+        { "north_sea_region", "北海地区" },
+        { "southern_europe", "南欧" },
+        { "black_sea_region", "黑海地区" },
+        { "scandinavia", "斯堪的纳维亚" },
+        { "north_africa", "北非" },
+        { "north_africa_uk", "北非（英）" },
+        { "east_africa", "东非" },
+        { "west_africa", "西非" },
+        { "south_africa", "南非" },
+        { "middle_east", "中东" },
+        { "persia", "波斯" },
+        { "chinese_coastline", "中国海岸" },
+        { "chinese_mainland", "中国大陆" },
+        { "south_east_asia", "东南亚" },
+        { "bengal", "孟加拉" },
+        { "northern_india", "印度北部" },
+        { "central_pacific", "中太平洋" },
+        { "us_west_coast", "美国西海岸" },
+        { NULL, NULL }
+    };
+    int i;
     if (!auto_map) return;
     /* 原版中文 yml 中缺键/旧拼写，按原版近似条目补译 */
     loc_map_insert(auto_map, "photo_reconnaissance", "摄像侦察", 0);
@@ -366,6 +399,10 @@ void loc_add_fallback_aliases(LocMap* auto_map) {
     loc_map_insert(auto_map, "improved_ship_hull_cruiser", "改良型巡洋舰", 0);
     loc_map_insert(auto_map, "bba_improved_transport_plane", "改进型运输机", 0);
     loc_map_insert(auto_map, "wartime_train", "战时列车", 0);
+    /* 阵营战区模板地区键兜底（已有真实本家/模组翻译时不覆盖） */
+    for (i = 0; k_regions[i][0]; i++) {
+        loc_map_insert(auto_map, k_regions[i][0], k_regions[i][1], 0);
+    }
 }
 
 int loc_parse_ai_theaters(const char* buf, size_t len, LocMap* auto_map) {
@@ -508,6 +545,49 @@ static int starts_with(const char* s, const char* p) {
 /* 动态片段替换表：按当前扫描位置匹配，长串放前面即可 */
 typedef struct { const char* en; const char* zh; } FragTok;
 static const FragTok k_frags[] = {
+    { "Base value (precomputed): ", "基础值（预计算）： " },
+    { "Base value (precomputed):", "基础值（预计算）：" },
+    { "production_efficiency_cap_factor: ", "生产效率上限系数： " },
+    { "STOP_TRAINING_TOOLTIP_WILL_STOP_AT_MAX_INFO", "停止训练提示：达到最高等级时停止" },
+    { "STOP_TRAINING_ACTIVE_COMBAT_RATIO", "停止训练：交战比例" },
+    { "STOP_TRAINING_FULLY_TRAINED_FACTOR", "停止训练：完全训练系数" },
+    { "STOP_TRAINING_EQUIPMENT_LEVEL", "停止训练：装备水平" },
+    { "STOP_TRAINING_SUPPLY_LEVEL", "停止训练：补给水平" },
+    { "STOP_TRAINING_TOOLTIP", "停止训练提示" },
+    { "STOP_TRAINING_DESC", "停止训练说明" },
+    { "START_TRAINING_EQUIPMENT_LEVEL", "开始训练：装备水平" },
+    { "START_TRAINING_SUPPLY_LEVEL", "开始训练：补给水平" },
+    { "START_TRAINING_DESC", "开始训练说明" },
+    { "TRAINING_MAX_LEVEL", "训练最高等级" },
+    { "DEPLOY_MIN_EQUIPMENT_CAP_DEPLOY_FACTOR", "部署最低装备上限比例" },
+    { "DEPLOY_MIN_EQUIPMENT_SURRENDER_FACTOR", "部署最低装备比例（投降后）" },
+    { "DEPLOY_MIN_EQUIPMENT_WAR_FACTOR", "部署最低装备比例（战时）" },
+    { "DEPLOY_MIN_EQUIPMENT_PEACE_FACTOR", "部署最低装备比例（平时）" },
+    { "DEPLOY_MIN_TRAINING_SURRENDER_FACTOR", "部署最低训练比例（投降后）" },
+    { "DEPLOY_MIN_TRAINING_WAR_FACTOR", "部署最低训练比例（战时）" },
+    { "DEPLOY_MIN_TRAINING_PEACE_FACTOR", "部署最低训练比例（平时）" },
+    { "DEPLOY_MIN_*", "部署最低阈值" },
+    { "DEPLOY_MIN_", "部署最低阈值_" },
+    { "build_cost_ic: ", "建造花费（工业产能）： " },
+    { "armor_value: ", "装甲值： " },
+    { "soft_attack: ", "软攻： " },
+    { "hard_attack: ", "硬攻： " },
+    { "breakthrough: ", "突破： " },
+    { "reliability: ", "可靠性： " },
+    { "defense: ", "防御： " },
+    { " Path= NOT IMPLEMENTED", " 路径= 未实现" },
+    { "Path= NOT IMPLEMENTED", "路径= 未实现" },
+    { " Path=", " 路径=" },
+    { "Path=", "路径=" },
+    { " Base=", " 基础值=" },
+    { "Base=", "基础值=" },
+    { "NOT IMPLEMENTED", "未实现" },
+    { "ai_will_do = ", "AI 意愿 = " },
+    { "ai_will_do=", "AI 意愿=" },
+    { "TODO", "待办" },
+    { "SUBJECT", "附庸国" },
+    { "Theaters - ", "战区 - " },
+    { "AI Weights - ", "AI 权重 - " },
     { "Connected With Theatre: ", "关联战区： " },
     { "Cached Max Supply: ", "缓存最大补给： " },
     { "Actual Supply Use: ", "实际补给消耗： " },
@@ -592,19 +672,35 @@ static int translate_dynamic(LocEngine* e, const char* s, char* out, size_t cap)
         }
     }
 
-    /* 2) AI 战略折叠项：antagonize: 40 -> 对抗：40 */
+    /* 2) 科学家/项目专业方向：Specialization: specialization_nuclear -> 专业方向： 核研究 */
+    if (starts_with(s, "Specialization: ")) {
+        const char* key = s + strlen("Specialization: ");
+        append_cstr(out, &pos, cap, "专业方向： ");
+        if (lookup_exact(e, key, tmp, sizeof(tmp))) append_cstr(out, &pos, cap, tmp);
+        else append_cstr(out, &pos, cap, key);
+        return 1;
+    }
+
+    /* 3) AI 战略/特质修正字段：antagonize: 40 / defense: 0.02 -> 对抗：40 / 防御：0.02 */
     {
         size_t colon = 0;
         while (colon < len && is_lower_key_char(s[colon])) colon++;
         if (colon > 0 && colon + 2 < len && s[0] >= 'a' && s[0] <= 'z' &&
             s[colon] == ':' && s[colon + 1] == ' ') {
             size_t k = colon + 2;
+            size_t nd = 0;
             int digits = 1;
+            if (k < len && s[k] == '-') k++;
             while (k < len) {
-                if (!isdigit((unsigned char)s[k])) { digits = 0; break; }
+                unsigned char c = (unsigned char)s[k];
+                if (c == '.') { k++; continue; }
+                if (!isdigit(c)) break;
+                nd++;
                 k++;
             }
-            if (digits && k > colon + 2) {
+            if (k < len && s[k] == '%') k++;
+            (void)digits;
+            if (nd > 0) {
                 char key[160];
                 if (colon < sizeof(key)) {
                     memcpy(key, s, colon); key[colon] = 0;

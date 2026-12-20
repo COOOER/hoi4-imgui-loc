@@ -113,3 +113,72 @@
  improved_ship_hull_cruiser: "改良型巡洋舰"
  bba_improved_transport_plane: "改进型运输机"
  wartime_train: "战时列车"
+
+ # ===== 第二轮补全：AI 战略新增键 =====
+ protect: "保护"
+ influence: "影响"
+ land_xp_spend_priority: "陆军经验支出优先级"
+ equipment_stockpile_surplus_ratio: "装备库存盈余比例"
+ air_factory_balance: "空军工厂平衡"
+ equipment_market_spend_factories: "装备市场支出工厂数"
+ equipment_market_buy: "装备市场购买"
+ equipment_market_trade_desire: "装备市场贸易意愿"
+ added_military_to_civilian_factory_ratio: "军工转民用工厂比例"
+ ignore_claim: "忽略宣称"
+ force_defend_ally_borders: "强制保卫盟友边境"
+ naval_mission_threshold: "海军任务阈值"
+ force_build_armies: "强制组建集团军"
+ send_lend_lease_desire: "派遣租借意愿"
+ diplo_action_desire: "外交行动意愿"
+ operative_mission: "特工任务"
+ operative_operation: "特工行动"
+ railway_gun_divisions_ratio: "铁道炮师比例"
+ ai_wanted_divisions_factor: "AI 期望师数系数"
+ recruit_scientist: "招募科学家"
+
+ # ===== 第二轮补全：AI 定位新增键 =====
+ land_super_heavy_tank_anti_air: "超重型自行防空炮"
+ land_modern_tank_artillery: "现代自行火炮"
+ land_modern_tank_aa: "现代自行防空炮"
+ land_modern_heavy_breakthrough: "现代重型突破坦克"
+
+ # ===== 第二轮补全：特质修正字段（[字段名: 数值] 动态拼接时使用） =====
+ production_efficiency_cap_factor: "生产效率上限系数"
+ defense: "防御"
+ breakthrough: "突破"
+ build_cost_ic: "建造花费（工业产能）"
+ soft_attack: "软攻"
+ hard_attack: "硬攻"
+ armor_value: "装甲值"
+ reliability: "可靠性"
+
+ # ===== 第二轮补全：科学家专长兜底（原版/模组有对应键时自动读取优先） =====
+ specialization_nuclear: "核研究"
+ specialization_naval: "海军工程"
+ specialization_air: "空气动力学和航空电子学"
+
+ # ===== 第二轮补全：原版/模组中文缺失的科技键兜底 =====
+ mechanised_infantry2: "机械化步兵 II"
+ improved_ship_hull_heavy: "改良型重巡洋舰"
+
+ # ===== 第二轮补全：历史飞机型号名（history/units 的 version_name 字面量） =====
+ Hawker Fury: "霍克“暴怒”"
+ Hawker Fury B: "霍克“暴怒”B"
+ Gloster Gladiator: "格罗斯特“斗士”"
+ Gloster Gladiator A: "格罗斯特“斗士”A"
+ Gloster Gladiator C: "格罗斯特“斗士”C"
+ Fairey Gordon: "费尔雷“戈登”"
+ Hawker Nimrod: "霍克“猎迷”"
+ Hawker Nimrod A: "霍克“猎迷”A"
+ Blackburn Shark: "布莱克本“鲨鱼”"
+ Vickers Vildebeest: "维克斯“角马”"
+ Handley Page Heyford: "汉德利·佩奇“海福德”"
+ Handley Page Heyford A: "汉德利·佩奇“海福德”A"
+ Bristol Blenheim: "布里斯托尔“布伦海姆”"
+
+ # ===== 第二轮补全：阵营战区标题 =====
+ Theaters: "战区"
+ AI Weights: "AI 权重"
+
+ # ===== 第二轮补全：模组缺失中文的决议键兜底 =====
+ YYI_refresh_huopao_design: "火炮设计项目"
